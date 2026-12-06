@@ -1,0 +1,510 @@
+@font-face {
+	font-weight: normal;
+	font-style: normal;
+	font-family: "woodmart-font";
+	src: url("../../../themes/woodmart/fonts/woodmart-font-1-400.woff2") format("woff2");
+}
+
+:root {
+	--wd-text-font: "Lato", Arial, Helvetica, sans-serif;
+	--wd-text-font-weight: 400;
+	--wd-text-color: rgb(51,51,51);
+	--wd-text-font-size: 14px;
+	--wd-title-font: "Lato", Arial, Helvetica, sans-serif;
+	--wd-title-font-weight: 600;
+	--wd-title-color: #242424;
+	--wd-entities-title-font: "Lato", Arial, Helvetica, sans-serif;
+	--wd-entities-title-font-weight: 500;
+	--wd-entities-title-color: #333333;
+	--wd-entities-title-color-hover: rgb(51 51 51 / 65%);
+	--wd-alternative-font: "Lato", Arial, Helvetica, sans-serif;
+	--wd-widget-title-font: "Lato", Arial, Helvetica, sans-serif;
+	--wd-widget-title-font-weight: 600;
+	--wd-widget-title-transform: uppercase;
+	--wd-widget-title-color: #333;
+	--wd-widget-title-font-size: 16px;
+	--wd-header-el-font: "Lato", Arial, Helvetica, sans-serif;
+	--wd-header-el-font-weight: 700;
+	--wd-header-el-transform: uppercase;
+	--wd-header-el-font-size: 13px;
+	--wd-primary-color: #ff5a21;
+	--wd-alternative-color: #00399b;
+	--wd-link-color: #ff5a21;
+	--wd-link-color-hover: #f73d00;
+	--btn-default-bgcolor: #f7f7f7;
+	--btn-default-bgcolor-hover: #efefef;
+	--btn-accented-bgcolor: #ff5a15;
+	--btn-accented-bgcolor-hover: #f73900;
+	--wd-form-brd-width: 2px;
+	--notices-success-bg: #ff5a15;
+	--notices-success-color: #ffffff;
+	--notices-warning-bg: #ff5a15;
+	--notices-warning-color: #ffffff;
+}
+:is(.shop-content-area.wd-builder-off,.wd-wishlist-content,.related-and-upsells,.cart-collaterals,.wd-shop-product,.wd-fbt) .wd-products-with-bg, :is(.shop-content-area.wd-builder-off,.wd-wishlist-content,.related-and-upsells,.cart-collaterals,.wd-shop-product,.wd-fbt) .wd-products-with-bg :is(.wd-product,.wd-cat) {
+	--wd-prod-bg:rgb(255,255,255);
+	--wd-bordered-bg:rgb(255,255,255);
+}
+.woodmart-woocommerce-layered-nav .wd-scroll-content {
+	max-height: 280px;
+}
+.wd-popup.wd-age-verify {
+	--wd-popup-width: 500px;
+}
+.wd-popup.wd-promo-popup {
+	background-color: #111111;
+	background-image: none;
+	background-repeat: no-repeat;
+	background-size: contain;
+	background-position: left center;
+	--wd-popup-width: 800px;
+}
+.page-title-default {
+	background-color: #00399b;
+	background-image: none;
+	background-size: cover;
+	background-position: center center;
+}
+.footer-container {
+	background-color: rgb(0,54,159);
+	background-image: none;
+}
+html .product.category-grid-item .wd-entities-title, html .product.category-grid-item.cat-design-replace-title .wd-entities-title, html .wd-masonry-first .category-grid-item:first-child .wd-entities-title, html .product.wd-cat .wd-entities-title {
+	font-size: 16px;
+}
+html .product-image-summary-wrap .product_title, html .wd-single-title .product_title {
+	font-weight: 600;
+	font-size: 26px;
+	line-height: 32px;
+}
+.wd-popup.popup-quick-view {
+	--wd-popup-width: 920px;
+}
+.woocommerce-product-gallery {
+	--wd-gallery-gap: 8px;
+}
+
+@media (max-width: 1024px) {
+	html .product-image-summary-wrap .product_title, html .wd-single-title .product_title {
+		font-size: 24px;
+	}
+
+}
+
+@media (max-width: 768.98px) {
+	html .product-image-summary-wrap .product_title, html .wd-single-title .product_title {
+		font-size: 22px;
+	}
+
+}
+:root{
+--wd-container-w: 1222px;
+--wd-form-brd-radius: 35px;
+--btn-default-color: #333;
+--btn-default-color-hover: #333;
+--btn-accented-color: #fff;
+--btn-accented-color-hover: #fff;
+--btn-default-brd-radius: 35px;
+--btn-default-box-shadow: none;
+--btn-default-box-shadow-hover: none;
+--btn-accented-brd-radius: 35px;
+--btn-accented-box-shadow: none;
+--btn-accented-box-shadow-hover: none;
+--wd-brd-radius: 0px;
+}
+
+@media (min-width: 1239px) {
+.platform-Windows .wd-section-stretch > .elementor-container {
+margin-left: auto;
+margin-right: auto;
+}
+}
+
+@media (min-width: 1222px) {
+html:not(.platform-Windows) .wd-section-stretch > .elementor-container {
+margin-left: auto;
+margin-right: auto;
+}
+}
+
+
+/* ==========================================
+   TOPEPP - CONFIGURACION CSS ORIGINAL
+   ========================================== */
+
+.whb-color-light .woodmart-shopping-cart .woodmart-cart-subtotal .amount {
+    color: #2654ad;
+}
+
+.whb-color-light .woodmart-cart-design-3 .woodmart-cart-number {
+    color: #2654ad;
+}
+
+.whb-color-light .woodmart-cart-design-3 .woodmart-cart-totals {
+    border-color: #2654ad;
+}
+
+.whb-color-light .woodmart-cart-design-3 .woodmart-cart-icon:before {
+    color: #2654ad;
+}
+
+.whb-color-light .wd-tools-element>a {
+    color: #00369f;
+}
+
+.vertical-navigation .item-level-0>a {
+    padding: 5px 15px;
+}
+
+.header-categories-nav .categories-menu-dropdown .item-level-0>a {
+    font-size: 11px;
+}
+
+.sombras {
+    text-shadow: 1px 1px 5px #000000e3;
+}
+
+.frasess {
+    font-size: 20px;
+    color: #00369f;
+    text-shadow: 1px 1px 4px #fff;
+    -webkit-text-stroke: 0.3px #cdd8ec;
+}
+
+.vertical-navigation .item-level-0:hover>a {
+    background-color: #f3f3f3;
+    color: #333;
+}
+
+.icons-design-colored .social-whatsapp {
+    background-color: #2db742;
+}
+
+.title-size-small .entry-title {
+    font-size: 28px;
+    letter-spacing: 0.5px;
+    font-weight: 400;
+    text-transform: uppercase;
+}
+
+[type=submit] {
+    background-color: #ff5a15;
+    color: #ffffff;
+    border-radius: 25px;
+}
+
+[type=submit]:hover {
+    color: #ffffff;
+}
+
+.one.column {
+    width: 98%;
+    float: left;
+    margin: 5px;
+}
+
+.one-second.column {
+    width: 48%;
+    float: left;
+    margin: 5px;
+}
+
+.menu-simple-dropdown li a {
+    padding-top: 5px;
+    padding-bottom: 5px;
+    font-size: 11px;
+    line-height: 14px;
+}
+
+.vertical-navigation .menu-simple-dropdown li a:hover,
+.woodmart-header-links .color-scheme-dark li a:hover {
+    background-color: #f0f0f0;
+    color: #ff5a15;
+}
+
+.woodmart-navigation .item-level-0>a {
+    text-transform: initial;
+}
+
+.btns-default-dark .widget_price_filter .price_slider_amount .button {
+    color: #fff !important;
+}
+
+.btns-default-dark .cart-actions .button[name=update_cart] {
+    color: #fff;
+}
+
+.menu-mega-dropdown .sub-sub-menu li a {
+    border-bottom: dashed 1px #cecece;
+}
+
+.whb-secondary-menu .menu-simple-dropdown .sub-menu-dropdown,
+.whb-secondary-menu .menu-simple-dropdown .sub-sub-menu {
+    width: 165px;
+    background: #ffffff;
+    border: solid 1px #e6e6e6;
+}
+
+.navigation-style-bordered .menu-simple-dropdown .color-scheme-dark li a:hover {
+    background-color: #ffffff;
+    color: #ff5a15;
+}
+
+.whb-color-light .wd-tools-element:hover>a {
+    color: rgb(0, 54, 159);
+}
+
+.category-grid-item .category-title {
+    text-transform: inherit;
+}
+
+.wd-gallery-btn {
+    align-items: flex-end !important;
+}
+
+@media (min-width: 1025px) {
+    .thumbs-position-left>.col-lg-9 .product-additional-galleries {
+        left: -25px;
+        bottom: 50px;
+    }
+}
+
+.whb-color-light .wd-header-cart.wd-design-3 .wd-tools-text {
+    border-color: rgb(0 54 159);
+}
+
+.whb-color-light .wd-header-cart.wd-design-3 .wd-cart-number {
+    color: rgb(0 54 159);
+}
+
+.whb-color-light .wd-header-cart.wd-design-3 .wd-tools-icon:before {
+    color: #00369f;
+}
+
+.wd-cat .wd-entities-title {
+    margin-bottom: 0;
+    text-transform: capitalize !important;
+    font-size: 20px;
+}
+
+
+
+/* ==========================================
+   TOPEPP - CATALOGO PROFESIONAL OPTIMIZADO
+   ========================================== */
+
+/* IMAGENES UNIFORMES SIN RECORTAR */
+
+.product-grid-item .product-image-link img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1 / 1;
+    object-fit: contain;
+    object-position: center;
+}
+
+/* TITULOS DE LOS PRODUCTOS */
+
+.product-grid-item .wd-entities-title {
+    min-height: 2.2em;
+    line-height: 1.0;
+    margin-bottom: 4px;
+    font-weight: 600;
+    color: #292929;
+    overflow-wrap: anywhere;
+}
+
+/* BLOQUE DE PRECIOS Y VARIANTES */
+
+.product-grid-item.wd-hover-fw-button .wrap-price,
+.product-grid-item.woodmart-hover-fw-button .wrap-price {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    justify-content: flex-start !important;
+    width: 100%;
+    min-height: 35px;
+    gap: 4px;
+}
+
+/* PRECIOS DESTACADOS */
+
+.product-grid-item.wd-hover-fw-button .price,
+.product-grid-item.woodmart-hover-fw-button .price {
+    display: block;
+    width: 100%;
+    margin: 0 !important;
+    font-size: 18px;
+    font-weight: 700;
+    color: #ff5a15;
+    text-align: left;
+}
+
+/* VARIANTES DE COLORES */
+
+.product-grid-item.wd-hover-fw-button .wrapp-swatches,
+.product-grid-item.woodmart-hover-fw-button .wrapp-swatches {
+    display: flex;
+    flex-wrap: wrap;
+    width: 100%;
+    margin: 0 !important;
+    justify-content: flex-start !important;
+    align-items: center;
+}
+
+/* BOTONES DE COMPRA */
+
+.product-grid-item.wd-hover-fw-button .wd-add-btn,
+.product-grid-item.woodmart-hover-fw-button .woodmart-add-btn {
+    width: 100%;
+    margin-top: auto;
+}
+
+/* ESTILO CORPORATIVO DE LOS BOTONES */
+
+.product-grid-item .wd-add-btn .button {
+    border-radius: 30px;
+    font-weight: 600;
+}
+
+/* BORDES DE LAS TARJETAS */
+
+.product-grid-item .product-wrapper {
+    border-radius: 8px;
+    transition: box-shadow 0.25s ease;
+}
+
+/* SOMBRA AL PASAR EL CURSOR */
+
+@media (hover: hover) and (pointer: fine) {
+
+    .product-grid-item:hover .product-wrapper {
+        box-shadow: 0 5px 18px rgba(0,54,159,0.13);
+    }
+
+}
+
+/* ETIQUETA NUEVO - AZUL CORPORATIVO */
+
+.product-labels .new {
+    background-color: #00369f !important;
+    color: #ffffff !important;
+}
+
+/* OPTIMIZACION PARA CELULARES */
+
+@media (max-width: 767px) {
+
+    .product-grid-item .wd-entities-title {
+        min-height: 4.2em;
+    }
+
+    .product-grid-item.wd-hover-fw-button .price,
+    .product-grid-item.woodmart-hover-fw-button .price {
+        font-size: 14px;
+    }
+
+    .product-grid-item.wd-hover-fw-button .wrap-price,
+    .product-grid-item.woodmart-hover-fw-button .wrap-price {
+        min-height: 65px;
+    }
+
+}
+
+
+/* TOPEPP - OPTIMIZACION FICHA INDIVIDUAL */
+
+/* Espacio superior del resumen comercial */
+@media (min-width: 1025px) {
+    .single-product .summary-inner {
+        padding-top: 10px !important;
+    }
+}
+
+/* Titulo del producto */
+.single-product .summary-inner .product_title {
+    margin-top: 0 !important;
+    margin-bottom: 12px !important;
+}
+
+/* Separacion inferior del precio */
+.single-product .summary-inner > .price {
+    margin-bottom: 15px !important;
+}
+
+/* Espacio entre caracteristicas */
+.single-product .woocommerce-product-details__short-description ul li {
+    margin-bottom: 3px !important;
+    line-height: 1.4 !important;
+}
+
+/* Espacio inferior de la descripcion */
+.single-product .woocommerce-product-details__short-description {
+    margin-bottom: 12px !important;
+}
+
+/* Separacion inferior del formulario de compra */
+.single-product .summary-inner form.cart {
+    margin-bottom: 12px !important;
+}
+
+
+/* ==========================================
+   TOPEPP - ESPACIADO ASESOR COMERCIAL
+   Y DESCARGA DE FICHAS TECNICAS
+   ========================================== */
+
+/* Contenedor exterior de WhatsApp */
+
+.single-product .nta-woo-products-button {
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+}
+
+/* Margenes del asesor comercial */
+
+.single-product #nta-wabutton-3141 {
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
+}
+
+/* Espacio antes de la ficha tecnica */
+
+.single-product #topepp-fichas-superior {
+    margin-top: 0 !important;
+    margin-bottom: 12px !important;
+}
+
+/* FIN - ESPACIADO COMERCIAL TOPEPP */
+
+
+/* ==========================================
+   TOPEPP - ALINEACION DE BOTONES DE COMPRA
+   CON Y SIN VARIANTES
+   ========================================== */
+
+.product-grid-item.wd-hover-fw-button .wrap-price,
+.product-grid-item.woodmart-hover-fw-button .wrap-price {
+    min-height: 53px !important;
+}
+
+/* Adaptacion para celulares */
+
+@media (max-width: 767px) {
+
+    .product-grid-item.wd-hover-fw-button .wrap-price,
+    .product-grid-item.woodmart-hover-fw-button .wrap-price {
+        min-height: 65px !important;
+    }
+
+}
+
+/* FIN - ALINEACION DE BOTONES TOPEPP */
+
+
+/* ==========================================
+   FIN - CATALOGO PROFESIONAL OPTIMIZADO
+   TOPEPP
+   ========================================== */

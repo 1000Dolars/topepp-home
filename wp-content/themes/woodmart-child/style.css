@@ -1,0 +1,545 @@
+/*
+ Theme Name:   Woodmart Child
+ Description:  Woodmart Child Theme
+ Author:       XTemos
+ Author URI:   http://xtemos.com
+ Template:     woodmart
+ Version:      1.0.0
+ Text Domain:  woodmart
+*/
+
+/* ==========================================================================
+   TopEpp - capa propia (fase 1: home + listado de productos)
+   Origen de cada regla: auditoria UX/WCAG medida en el clon local.
+   Los colores salen de las variables del tema (--wd-*), no se hardcodean.
+   ========================================================================== */
+
+/* --- 0. Tokens ------------------------------------------------------------
+   --tp-ink: naranja de marca oscurecido 25 % -> #bf4419.
+   Contraste con blanco 5,18:1 (AA). El #ff5a21 original da 3,12:1 (falla AA). */
+:root {
+	--tp-ink: color-mix(in srgb, var(--wd-primary-color) 75%, #000);
+	--tp-ink-hover: color-mix(in srgb, var(--wd-primary-color) 60%, #000);
+	--tp-focus: var(--wd-alternative-color);
+	--tp-tap: 44px; /* tamano tactil minimo recomendado (WCAG 2.5.5) */
+
+	/* Paleta: azul = estructura/confianza, naranja = accion/precio */
+	--tp-navy: color-mix(in srgb, var(--wd-alternative-color) 40%, #000);
+	--tp-trust-soft: color-mix(in srgb, var(--wd-alternative-color) 8%, #fff);
+	--tp-action-soft: color-mix(in srgb, var(--wd-primary-color) 10%, #fff);
+	--tp-surface: color-mix(in srgb, var(--wd-text-color) 4%, #fff);
+	--tp-border: color-mix(in srgb, var(--wd-text-color) 14%, transparent);
+	--tp-r-media: var(--tp-r-md); /* tiles de imagen, banners y tarjetas: MISMO radio */
+
+	/* Escala: un radio por rol, espaciado base 8 px, 2 sombras */
+	--tp-r-sm: 12px;
+	--tp-r-md: 20px;
+	--tp-r-lg: 28px;
+	--tp-r-pill: 999px;
+	--tp-s-1: 8px;
+	--tp-s-2: 12px;
+	--tp-s-3: 16px;
+	--tp-s-4: 24px;
+	--tp-gap: 24px;
+	--tp-shadow-sm: 0 1px 2px color-mix(in srgb, #000 8%, transparent), 0 4px 14px color-mix(in srgb, #000 7%, transparent);
+	--tp-shadow-md: 0 2px 4px color-mix(in srgb, #000 8%, transparent), 0 12px 28px color-mix(in srgb, #000 14%, transparent);
+}
+@media (max-width: 1024px) { :root { --tp-gap: 20px; } }
+@media (max-width: 575px)  { :root { --tp-gap: 12px; } }
+
+/* --- 1. Global: botones, enlaces, foco, seleccion ------------------------ */
+html:root {
+	--btn-accented-bgcolor: var(--tp-ink);
+	--btn-accented-bgcolor-hover: var(--tp-ink-hover);
+	--wd-link-color: var(--tp-ink);
+}
+
+/* El tema anula el foco (a:focus{outline:none}); se restituye solo con teclado. */
+html body :focus-visible {
+	outline: 3px solid var(--tp-focus);
+	outline-offset: 2px;
+}
+html body :is(.whb-top-bar, .footer-container, rs-module) :focus-visible {
+	outline-color: var(--btn-accented-color);
+}
+html body :is(input, select, textarea):focus-visible {
+	outline: 3px solid var(--tp-focus) !important; /* el tema usa !important en inputs */
+}
+
+/* El plugin de copia bloquea la seleccion: se permite en telefonos y precios. */
+.unselectable :is(.whb-top-bar .wd-header-text, footer .wd-button-wrapper, .product-element-bottom) {
+	-webkit-user-select: text;
+	user-select: text;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	html body *,
+	html body *::before,
+	html body *::after {
+		scroll-behavior: auto !important;
+		transition-duration: .01ms !important;
+		animation-duration: .01ms !important;
+		animation-iteration-count: 1 !important;
+	}
+}
+
+/* --- 2. Header ------------------------------------------------------------ */
+/* Barra superior en azul profundo (blanco 15,1:1): menos naranja, mas confianza. */
+html .whb-top-bar {
+	background-color: var(--tp-navy);
+}
+.whb-header_374016 .wd-header-cats .menu-opener {
+	border-radius: var(--tp-r-sm);
+}
+.whb-top-bar :is(.wd-header-text, .wd-header-text a, .wd-nav-secondary a, input.s) {
+	color: var(--btn-accented-color);
+}
+.whb-top-bar input.s::placeholder {
+	color: var(--btn-accented-color);
+	opacity: 1;
+}
+.whb-header_374016 .wd-cart-number {
+	background-color: var(--tp-ink);
+	color: var(--btn-accented-color);
+}
+@media (max-width: 1024px) {
+	.whb-header_374016 :is(.wd-header-mobile-nav, .wd-header-cart) a {
+		min-width: var(--tp-tap);
+		min-height: var(--tp-tap);
+	}
+	.whb-header_374016 .whb-qtradfgt2hri3xui2j1k .searchform {
+		--wd-form-height: var(--tp-tap);
+	}
+}
+
+/* --- 3. Hero (Revolution Slider) ------------------------------------------
+   Sin capa oscura el texto blanco sobre la foto tenia ~1,6:1.
+   0,55 es un punto medio: ajustar a ojo (0,65 cumple AA en casi todo el texto). */
+rs-slide::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	z-index: 7;
+	pointer-events: none;
+	/* degradado neutro: oscuro abajo (donde van titulos y botones), foto visible arriba */
+	background: linear-gradient(180deg,
+		color-mix(in srgb, var(--wd-alternative-color) 20%, #000) 0%,
+		#000 100%);
+	opacity: .5;
+}
+rs-module .rs-layer {
+	text-shadow: 0 2px 14px color-mix(in srgb, #000 65%, transparent);
+}
+rs-module a.rev-btn {
+	text-shadow: none;
+}
+/* Titulos del hero: RS los dejaba en 65 px a 768 (811 px de ancho: se salian de pantalla)
+   y 30 px a 375 (borde a borde). Se escalan con el ancho; los ids terminan en -layer-3
+   (titular) y -layer-20 ("EQUIPOS DE"). RS fija el tamano en linea, de ahi el !important. */
+@media (max-width: 1024px) {
+	rs-module h4.rs-layer[id$="-layer-3"] { font-size: clamp(22px, 6vw, 56px) !important; }
+	rs-module h4.rs-layer[id$="-layer-20"] { font-size: clamp(16px, 4.4vw, 38px) !important; }
+}
+html body .rev-btn:focus-visible {
+	outline: 3px solid var(--btn-accented-color) !important; /* RS pone outline:none inline */
+	outline-offset: 3px !important;
+}
+
+/* --- 4. Grilla y tarjeta de producto -------------------------------------- */
+/* Listado: 4 columnas hasta 1024 px y salto a 2 enormes a 768 px -> 3 en tablet. */
+@media (min-width: 769px) and (max-width: 1024px) {
+	.wd-products.grid-columns-4 {
+		--wd-col-md: 3 !important; /* el tema la fija inline */
+	}
+}
+.wd-product .price,
+.wd-product .price .amount,
+.wd-product .price bdi {
+	color: var(--tp-ink); /* .amount lo fija el tema a --wd-primary-color */
+}
+.wd-product .wd-add-btn .add_to_cart_button {
+	min-height: var(--tp-tap); /* el tema fija 42 px; el padding del span no basta */
+}
+/* Tarjeta: superficie blanca, radio 20, padding propio y sombra en capas. */
+.wd-products.wd-grid-g {
+	gap: var(--tp-gap);
+}
+/* "html body" sube la especificidad: el tema fija radio 8 px y padding via --wd-prod-bg-sp
+   en hojas que cargan despues (xts-theme_settings y woo-product-loop). */
+html body .wd-product .product-wrapper {
+	background: #fff;
+	border: 0;
+	border-radius: var(--tp-r-md);
+	padding: var(--tp-s-3);
+	box-shadow: var(--tp-shadow-sm);
+	transition: transform .2s ease, box-shadow .2s ease;
+}
+html body .wd-product .product-wrapper:is(:hover, :focus-within) {
+	transform: translateY(-4px);
+	box-shadow: var(--tp-shadow-md);
+}
+@media (max-width: 575px) {
+	html body .wd-product .product-wrapper { padding: var(--tp-s-2); }
+}
+/* Imagen en tile neutro con radio propio (la marca de agua queda contenida). */
+.wd-product .product-element-top {
+	background: var(--tp-surface);
+	border-radius: var(--tp-r-media);
+	overflow: hidden;
+	margin-bottom: var(--tp-s-2);
+}
+/* Titulo con altura de 2 lineas fija: precio y boton alinean entre tarjetas. */
+.wd-product .wd-entities-title {
+	font-size: 15px;
+	font-weight: 600;
+	line-height: 1.35;
+	min-height: calc(1.35em * 2);
+	margin-bottom: var(--tp-s-1);
+}
+/* Enlace del titulo: 16 px de alto era dificil de tocar (minimo WCAG 2.5.8: 24 px). */
+.wd-product .wd-entities-title a {
+	display: block;
+	padding-block: 4px;
+}
+.wd-product .price {
+	font-size: 19px;
+	font-weight: 800;
+}
+.wd-product .wd-add-btn .add_to_cart_button {
+	width: 100%;
+	border-radius: var(--tp-r-pill);
+}
+/* Etiquetas: pill, mismo inset y separacion. OFERTA = accion, NUEVO = confianza. */
+.wd-product .product-labels {
+	top: var(--tp-s-2);
+	left: var(--tp-s-2);
+	gap: 6px;
+}
+.wd-product .product-label {
+	min-height: 0;
+	min-width: 0;
+	white-space: nowrap; /* a 375 px "OFERTA" se partia en dos lineas */
+	padding: 4px 10px;
+	border-radius: var(--tp-r-pill);
+	font-size: 11px;
+	font-weight: 700;
+	line-height: 1.4;
+	letter-spacing: .04em;
+}
+.wd-product .product-label.featured,
+.wd-product .product-label.onsale {
+	background: var(--tp-action-soft);
+	color: var(--tp-ink);
+}
+.wd-product .product-label.new {
+	background: var(--tp-trust-soft);
+	color: var(--wd-alternative-color);
+}
+
+/* Caja "Destacados": sin borde naranja duro, radio grande y sombra suave. */
+/* Elementor (post-1724) la define con 4 clases: se necesitan 4+ para ganarle. */
+html body .elementor .elementor-element.elementor-element-51e35f9.elementor-widget > .elementor-widget-container {
+	border: 0;
+	border-radius: var(--tp-r-lg);
+	background: #fff;
+	box-shadow: var(--tp-shadow-sm);
+	padding: var(--tp-s-4);
+}
+
+/* Cabecera de pestanas: sin linea completa; pestana activa en pill azul suave. */
+.wd-tabs-header {
+	border-bottom: 0;
+}
+html body .wd-tabs-header .wd-nav-tabs > li > a {
+	padding: var(--tp-s-1) var(--tp-s-3);
+	border-radius: var(--tp-r-pill);
+}
+html body .wd-tabs-header .wd-nav-tabs > li.wd-active > a {
+	background: var(--tp-trust-soft);
+	color: var(--wd-alternative-color);
+}
+.wd-product .wd-swatches-product {
+	--wd-swatch-size: 24px; /* de 15 px: mas facil de tocar */
+}
+/* Titulo: limite de lineas con puntos suspensivos (antes recorte seco). */
+[class*="title-line-"] .wd-product .wd-entities-title {
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: var(--title-line-count, 2);
+	max-height: none;
+	overflow: hidden;
+}
+@media (max-width: 575px) {
+	.wd-product .wd-entities-title {
+		font-size: 13px; /* era 12,6 px */
+	}
+}
+
+/* --- 5. Franja de confianza (footer, Elementor post-9356) -----------------
+   Solo estilo: los textos (Envios gratis, Medios de pago, Ayuda 24/7,
+   Cobertura) ya existen en la pagina; no se agrega ningun dato nuevo. */
+footer .elementor-9356 .elementor-element.elementor-element-382e7e3:not(.elementor-motion-effects-element-type-background) {
+	background-color: var(--tp-navy); /* azul profundo: blanco 15,1:1; el naranja plano a todo ancho se veia barato */
+	border-radius: var(--tp-r-lg);
+}
+footer .elementor-9356 .elementor-element-382e7e3 .elementor-icon-box-description {
+	font-size: 14px;
+	color: var(--btn-accented-color);
+}
+@media (max-width: 1024px) {
+	.elementor-9356 .elementor-element-382e7e3 {
+		--flex-wrap: wrap;
+		--gap: 16px 0;
+	}
+	.elementor-9356 .elementor-element-382e7e3 > .e-con-inner > .e-con {
+		--width: 50%; /* 2x2 en vez de 4 columnas apretadas / 4 filas altas */
+	}
+}
+
+/* --- 6. Footer ------------------------------------------------------------ */
+/* A 768 px "FONOVENTAS:" se salia 48 px del viewport (5 columnas de 134 px). */
+@media (min-width: 768px) and (max-width: 1024px) {
+	.elementor-9356 .elementor-element-06511c0 {
+		--flex-wrap: wrap;
+	}
+	.elementor-9356 .elementor-element-06511c0 > .e-con-inner > .e-con {
+		--width: 33.33%;
+	}
+}
+footer .wd-button-wrapper .btn {
+	background-color: var(--tp-ink);
+	min-height: var(--tp-tap);
+	font-size: 14px;
+}
+@media (pointer: coarse) {
+	footer .sub-sub-menu a {
+		display: inline-flex;
+		align-items: center;
+		min-height: var(--tp-tap);
+	}
+}
+
+/* --- 7. Header: logo, buscador, cuenta, carrito ---------------------------- */
+.whb-header_374016 .whb-general-header {
+	box-shadow: 0 1px 0 var(--tp-border);
+}
+.whb-header_374016 .site-logo img {
+	max-height: 72px;
+	width: auto; /* el logo era 300x85: se reduce sin deformar */
+}
+/* Buscador: pill con foco azul visible; boton circular inscrito (no pegado al borde). */
+.whb-header_374016 .wd-search-form form.searchform {
+	border-radius: var(--tp-r-pill);
+}
+.whb-header_374016 .wd-search-form input.s {
+	height: 48px;
+	border: 1.5px solid var(--tp-border);
+	border-radius: var(--tp-r-pill);
+	padding-inline: 22px 60px;
+	font-size: 15px;
+	transition: border-color .2s ease, box-shadow .2s ease;
+}
+.whb-header_374016 .wd-search-form .searchform:focus-within input.s {
+	border-color: var(--wd-alternative-color);
+	box-shadow: 0 0 0 4px var(--tp-trust-soft);
+}
+.whb-header_374016 .wd-search-form .searchsubmit {
+	top: 4px;
+	bottom: 4px;
+	inset-inline-end: 4px;
+	width: 40px;
+	height: auto;
+	border-radius: var(--tp-r-pill);
+	background-color: var(--tp-ink); /* icono blanco: 5,18:1 */
+}
+.whb-header_374016 .wd-search-form .searchsubmit:hover {
+	background-color: var(--tp-ink-hover);
+}
+/* Cuenta: circulo tactil de 44 px con hover azul suave. */
+.whb-header_374016 .wd-header-my-account a {
+	width: var(--tp-tap);
+	height: var(--tp-tap);
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	border-radius: var(--tp-r-pill);
+	transition: background-color .2s ease;
+}
+.whb-header_374016 .wd-header-my-account a:hover {
+	background-color: var(--tp-trust-soft);
+}
+/* Carrito: pill en --tp-ink (el naranja de marca con texto blanco daba 3,12:1). */
+html body .whb-header_374016 .wd-header-cart .wd-tools-inner { /* el tema lo fija en mod-tools-design-8 */
+	background-color: var(--tp-ink);
+	min-height: var(--tp-tap);
+	border-radius: var(--tp-r-pill);
+	box-shadow: var(--tp-shadow-sm);
+	transition: background-color .2s ease;
+}
+html body .whb-header_374016 .wd-header-cart:hover .wd-tools-inner {
+	background-color: var(--tp-ink-hover);
+}
+.whb-header_374016 .wd-header-cart .wd-cart-number {
+	color: var(--tp-ink);
+}
+
+/* --- 8. Barra de categorias y navegacion --------------------------------- */
+.whb-header_374016 .whb-header-bottom {
+	box-shadow: 0 2px 10px color-mix(in srgb, #000 6%, transparent);
+}
+html body .whb-header_374016 .wd-header-cats .menu-opener {
+	min-height: var(--tp-tap);
+	border-radius: var(--tp-r-sm);
+	border-top-left-radius: var(--tp-r-sm); /* el tema fija las esquinas superiores en 0 con longhands */
+	border-top-right-radius: var(--tp-r-sm);
+	font-weight: 700;
+	letter-spacing: .02em;
+	transition: background-color .2s ease;
+}
+.whb-header_374016 .wd-nav-main > li > a {
+	font-weight: 600;
+	border-radius: var(--tp-r-pill);
+	padding-inline: var(--tp-s-3);
+	transition: background-color .2s ease, color .2s ease;
+}
+.whb-header_374016 .wd-nav-main > li:hover > a,
+.whb-header_374016 .wd-nav-main > li.current-menu-item > a {
+	background-color: var(--tp-trust-soft);
+	color: var(--wd-alternative-color);
+}
+.whb-header_374016 .whb-header-bottom .btn-color-primary {
+	background-color: var(--tp-ink); /* "Productos en oferta": blanco 5,18:1 */
+	border-radius: var(--tp-r-pill);
+	min-height: var(--tp-tap);
+}
+.whb-header_374016 .whb-header-bottom .btn-color-primary:hover {
+	background-color: var(--tp-ink-hover);
+}
+/* Ordenar por (listado de tienda): mismo lenguaje pill que el buscador. */
+.woocommerce-ordering select {
+	min-height: var(--tp-tap);
+	padding-inline: var(--tp-s-3);
+	border: 1.5px solid var(--tp-border);
+	border-radius: var(--tp-r-pill);
+	background-color: #fff;
+}
+
+/* --- 9. Redes laterales y burbuja de WhatsApp ----------------------------- */
+/* Dock blanco con esquinas redondeadas en el borde; iconos azules (sin 6 colores de marca). */
+.wd-sticky-social {
+	padding: var(--tp-s-1);
+	background: #fff;
+	border-radius: 0 var(--tp-r-md) var(--tp-r-md) 0;
+	box-shadow: var(--tp-shadow-md);
+}
+html body .wd-sticky-social .wd-social-icon {
+	background: transparent !important; /* el tema pinta cada red con su color de marca */
+	color: var(--wd-alternative-color) !important;
+	border-radius: var(--tp-r-pill);
+	width: var(--tp-tap);
+	height: var(--tp-tap);
+	transition: background-color .2s ease;
+}
+html body .wd-sticky-social .wd-social-icon:hover {
+	background: var(--tp-trust-soft) !important;
+}
+@media (max-width: 1024px) {
+	.wd-sticky-social { display: none; } /* en tactil estorba y los enlaces ya estan en el footer */
+}
+/* Burbuja Chaty: sombra, aro de pulso suave y globo sin tapar contenido en pantallas pequenas. */
+html body .chaty-widget a.chaty-whatsapp-channel {
+	border-radius: 50%;
+	box-shadow: var(--tp-shadow-md);
+}
+html body .chaty-widget .on-hover-text { /* el globo "¿Consultas?" */
+	padding: var(--tp-s-1) var(--tp-s-3);
+	border-radius: var(--tp-r-pill);
+	box-shadow: var(--tp-shadow-md);
+	font-size: 14px;
+	font-weight: 600;
+	color: var(--wd-text-color);
+}
+@media (max-width: 1024px) {
+	/* Chaty muestra el globo con ".chaty-tooltip.active .on-hover-text" (3 clases): hay que igualarlo. */
+	html body .chaty-widget .chaty-tooltip.active .on-hover-text,
+	html body .chaty-widget .chaty-tooltip .on-hover-text { display: none; }
+}
+
+/* --- 11. Barra superior: delgada, sin redes duplicadas ---------------------
+   Las redes ya estan en el dock lateral y en el footer. Se conservan los telefonos
+   (senal de confianza) y los enlaces FAQ/COVID. */
+html:root {
+	--wd-top-bar-h: 36px;
+}
+.whb-top-bar .wd-social-icons,
+.whb-top-bar .wd-header-divider.whb-aik22afewdiur23h71ba { /* iconos + separador que los acompanaba */
+	display: none;
+}
+html body .whb-header_374016 .whb-top-bar .wd-header-text {
+	font-size: 13px;
+	font-weight: 600;
+	letter-spacing: .01em;
+}
+.whb-top-bar .wd-header-text a {
+	text-decoration: none;
+}
+.whb-top-bar .wd-header-text a:hover {
+	text-decoration: underline;
+	text-underline-offset: 3px;
+}
+.whb-top-bar .wd-nav-secondary > li > a {
+	font-size: 13px;
+	font-weight: 500;
+}
+
+/* --- 12. Footer ------------------------------------------------------------- */
+/* Pieza unica: esquinas superiores redondeadas y columnas con jerarquia clara. */
+footer.footer-container {
+	border-radius: var(--tp-r-lg) var(--tp-r-lg) 0 0;
+	overflow: hidden;
+}
+/* Franja de confianza como tarjeta del ancho del contenedor (el tema la estira a sangre
+   completa con estilos en linea por JS, de ahi los !important): asi se ven las 4 esquinas. */
+footer .elementor-element-382e7e3.wd-section-stretch {
+	width: min(1230px, calc(100% - 2 * var(--tp-s-4))) !important; /* el footer ya es de borde a borde */
+	min-width: 0 !important; /* int-elem-base fija min-width: 100vw en .wd-section-stretch */
+	max-width: none !important;
+	margin-inline: auto !important;
+	left: auto !important;
+	padding: var(--tp-s-3) !important;
+}
+footer .elementor-9356 .elementor-icon-box-title {
+	font-weight: 700;
+	line-height: 1.25;
+}
+/* Titulos de columna: pequenos, en mayusculas, con trazo corto de acento naranja. */
+footer .elementor-9356 .elementor-element-06511c0 .wd-sub-menu > li > a {
+	font-size: 13px;
+	font-weight: 800;
+	letter-spacing: .08em;
+	padding-bottom: var(--tp-s-1);
+	color: var(--btn-accented-color);
+}
+/* Enlaces: el 60 % de blanco daba 4,68:1; al 82 % ronda 7:1 y suben al pasar el cursor. */
+footer .elementor-9356 .elementor-element-06511c0 a:not(.btn) {
+	color: color-mix(in srgb, var(--btn-accented-color) 82%, transparent);
+	text-underline-offset: 4px;
+	transition: color .15s ease;
+}
+footer .elementor-9356 .elementor-element-06511c0 a:not(.btn):hover {
+	color: var(--btn-accented-color);
+	text-decoration: underline;
+}
+/* Franja inferior: superficie neutra y texto legible. */
+html body footer .elementor-9356 .elementor-element.elementor-element-d6c17ae:not(.elementor-motion-effects-element-type-background) { /* Elementor la fija con :not(...) */
+	background-color: var(--tp-surface);
+	font-size: 13px;
+}
+
+/* --- 10. Radio unico en imagenes y banners -------------------------------- */
+html body .promo-banner,
+html body .wd-cat .wd-cat-image,
+html body .wd-carousel-wrap .wd-banner {
+	border-radius: var(--tp-r-media);
+	overflow: hidden;
+}
