@@ -31,6 +31,13 @@
 	--tp-border: color-mix(in srgb, var(--wd-text-color) 14%, transparent);
 	--tp-r-media: var(--tp-r-md); /* tiles de imagen, banners y tarjetas: MISMO radio */
 
+	/* Placa certificada: datos tecnicos en monoespaciada del sistema (sin descargas) */
+	--tp-mono: ui-monospace, "SF Mono", "Cascadia Mono", "Roboto Mono", Menlo, Consolas, monospace;
+	/* Franja de seguridad (seccion 16): diagonal fina de cinta EPP, decorativa (sin texto). */
+	--tp-stripe: repeating-linear-gradient(-45deg,
+		var(--tp-navy) 0 6px,
+		var(--wd-primary-color) 6px 12px);
+
 	/* Escala: un radio por rol, espaciado base 8 px, 2 sombras */
 	--tp-r-sm: 12px;
 	--tp-r-md: 20px;
@@ -167,7 +174,8 @@ html body .rev-btn:focus-visible {
 /* "html body" sube la especificidad: el tema fija radio 8 px y padding via --wd-prod-bg-sp
    en hojas que cargan despues (xts-theme_settings y woo-product-loop). */
 html body .wd-product .product-wrapper {
-	background: #fff;
+	/* franja de placa (seccion 16) como capa de fondo: el radio la recorta sin overflow */
+	background: var(--tp-stripe, linear-gradient(transparent, transparent)) top / 100% 4px no-repeat, #fff;
 	border: 0;
 	border-radius: var(--tp-r-md);
 	padding: var(--tp-s-3);
@@ -183,7 +191,7 @@ html body .wd-product .product-wrapper:is(:hover, :focus-within) {
 }
 /* Imagen en tile neutro con radio propio (la marca de agua queda contenida). */
 .wd-product .product-element-top {
-	background: var(--tp-surface);
+	background: radial-gradient(circle at 50% 40%, #fff 40%, var(--tp-surface) 80%); /* foco de vitrina */
 	border-radius: var(--tp-r-media);
 	overflow: hidden;
 	margin-bottom: var(--tp-s-2);
@@ -202,8 +210,10 @@ html body .wd-product .product-wrapper:is(:hover, :focus-within) {
 	padding-block: 4px;
 }
 .wd-product .price {
+	font-family: var(--tp-mono); /* precio tecnico de placa */
 	font-size: 19px;
 	font-weight: 800;
+	letter-spacing: -.02em;
 }
 .wd-product .wd-add-btn .add_to_cart_button {
 	width: 100%;
@@ -563,7 +573,6 @@ html body .products-bordered-grid .wd-product {
    Caja de resumen con el mismo radio y sombra que las tarjetas de la home. */
 html body .product-summary-shadow .summary-inner {
 	border-radius: var(--tp-r-md);
-	box-shadow: var(--tp-shadow-sm);
 }
 @media (max-width: 575px) {
 	html body .product-summary-shadow .summary-inner { padding: var(--tp-s-4) var(--tp-s-3); }
@@ -590,7 +599,7 @@ html body .single_add_to_cart_button:hover {
 	padding: var(--tp-s-1);
 	background: var(--tp-navy);
 }
-.tp-demo-tabs a {
+html body .tp-demo-tabs a {
 	display: inline-flex;
 	align-items: center;
 	min-height: var(--tp-tap);
@@ -600,15 +609,160 @@ html body .single_add_to_cart_button:hover {
 	font-weight: 700;
 	text-decoration: none;
 }
-.tp-demo-tabs a:hover {
+html body .tp-demo-tabs a:hover {
 	background: color-mix(in srgb, #fff 15%, transparent);
 	color: #fff;
 }
-.tp-demo-tabs a[aria-current="page"] {
+html body .tp-demo-tabs a[aria-current="page"] {
 	background: #fff;
 	color: var(--tp-navy);
+}
+html body .tp-demo-tabs a:focus-visible {
+	outline-color: #fff; /* auditoria: la activa daba navy sobre navy (1,00:1) */
+	outline-offset: 2px;
 }
 @media (max-width: 575px) {
 	.tp-demo-tabs { gap: 4px; }
 	.tp-demo-tabs a { padding-inline: var(--tp-s-2); font-size: 13px; }
+}
+
+/* --- 16. Vitrina + placa certificada ---------------------------------------
+   Concepto propio: la compra se presenta como un EPP certificado.
+   Vitrina = banda navy con foco de luz. Placa = caja tecnica con franja de
+   seguridad (--tp-stripe), datos en monoespaciada y garantias reales del sitio.
+   La franja se pinta como capa de fondo (no ::before + overflow:hidden) para que
+   el border-radius la recorte sin cortar los paneles hover del tema. */
+
+/* 16.1 Ficha: vitrina navy a todo el ancho, sin envoltorios nuevos
+   (sombra infinita + clip-path recortando arriba y abajo). */
+html body.single-product .main-page-wrapper {
+	padding-top: 0; /* la banda arranca pegada al header */
+}
+html body.single-product .product-image-summary-wrap {
+	padding-block: calc(var(--tp-s-4) * 2);
+	margin-bottom: calc(var(--tp-s-4) * 2);
+	background: var(--tp-navy);
+	box-shadow: 0 0 0 100vmax var(--tp-navy);
+	clip-path: inset(0 -100vmax);
+}
+/* Pedestal claro: las fotos son JPG de fondo blanco; un foco y una sombra
+   eliptica debajo les dan presencia sin pelearse con el navy. */
+html body.single-product .woocommerce-product-gallery {
+	padding: var(--tp-s-4);
+	border-radius: var(--tp-r-lg);
+	background:
+		radial-gradient(ellipse 55% 8% at 50% 88%, color-mix(in srgb, #000 16%, transparent), transparent 70%),
+		radial-gradient(circle at 50% 35%, #fff 35%, var(--tp-surface) 75%);
+}
+
+/* 16.2 Placa: la caja de compra. */
+html body.single-product .product-summary-shadow .summary-inner {
+	padding-top: calc(var(--tp-s-4) + 6px);
+	background: var(--tp-stripe, linear-gradient(transparent, transparent)) top / 100% 6px no-repeat, #fff;
+	box-shadow: var(--tp-shadow-md);
+}
+.tp-plate-meta {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	gap: var(--tp-s-1);
+	padding-bottom: var(--tp-s-2);
+	border-bottom: 1px dashed var(--tp-border);
+	font-family: var(--tp-mono);
+	font-size: 12px;
+	letter-spacing: .06em;
+	text-transform: uppercase;
+	color: var(--tp-navy);
+}
+html body.single-product .summary-inner > .price :is(.amount, bdi),
+html body.single-product .summary-inner > .price {
+	font-family: var(--tp-mono);
+	font-size: 34px;
+	font-weight: 700;
+	letter-spacing: -.02em;
+	color: var(--tp-ink);
+}
+/* Vinetas de placa. El texto naranja viene en style="" del contenido de
+   WordPress (#ff6600, 2,9:1): solo !important puede ganar a un estilo en linea. */
+html body.single-product .woocommerce-product-details__short-description ul {
+	padding: 0;
+	list-style: none;
+}
+html body.single-product .woocommerce-product-details__short-description li {
+	position: relative;
+	padding-left: 1.5em;
+}
+html body.single-product .woocommerce-product-details__short-description li::before {
+	content: "▸";
+	position: absolute;
+	left: 0;
+	color: var(--tp-ink);
+}
+html body.single-product .woocommerce-product-details__short-description [style*="color"] {
+	color: var(--tp-ink) !important;
+}
+@media (max-width: 575px) {
+	html body.single-product form.cart .single_add_to_cart_button { flex: 1; }
+}
+
+/* 16.3 Garantias: solo datos que el sitio ya publica. */
+.tp-trust {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: var(--tp-s-2) var(--tp-s-3);
+	margin: 0 0 var(--tp-s-3);
+	padding: var(--tp-s-3);
+	border-radius: var(--tp-r-sm);
+	background: var(--tp-trust-soft);
+	list-style: none;
+}
+.tp-trust li {
+	display: flex;
+	gap: var(--tp-s-1);
+	align-items: flex-start;
+	margin: 0;
+	font-size: 13px;
+	line-height: 1.4;
+}
+.tp-trust li::before { content: none; }
+.tp-trust svg {
+	flex: none;
+	color: var(--wd-alternative-color);
+}
+.tp-trust strong {
+	display: block;
+	color: var(--tp-navy);
+}
+.tp-plate-seal {
+	margin: var(--tp-s-3) 0 0;
+	padding-top: var(--tp-s-2);
+	border-top: 1px dashed var(--tp-border);
+	font-family: var(--tp-mono);
+	font-size: 11px;
+	letter-spacing: .14em;
+	text-transform: uppercase;
+	text-align: center;
+	color: var(--tp-navy);
+}
+@media (max-width: 575px) {
+	.tp-trust { grid-template-columns: 1fr; }
+}
+
+/* Auditoria WCAG: enlaces de garantias daban 4,49:1 y solo se distinguian por
+   color (1.4.1); los botones -/+ median 25x42 px (minimo tactil 44). */
+.tp-trust a {
+	color: var(--tp-ink-hover);
+	text-decoration: underline;
+	text-underline-offset: 2px;
+}
+html body.single-product .quantity :is(.minus, .plus, .qty) {
+	min-width: var(--tp-tap);
+	min-height: var(--tp-tap);
+}
+
+/* 16.4 Listado: banda del titulo como la vitrina de la ficha. */
+html body .page-title.title-shop {
+	background:
+		radial-gradient(ellipse 45% 140% at 50% 0%, color-mix(in srgb, var(--wd-alternative-color) 60%, transparent), transparent 70%),
+		var(--tp-navy);
 }
