@@ -543,3 +543,72 @@ html body .wd-carousel-wrap .wd-banner {
 	border-radius: var(--tp-r-media);
 	overflow: hidden;
 }
+
+/* --- 13. Listado de productos (productos.html) ----------------------------
+   El tema dibuja lineas de cuadricula (products-bordered-grid) entre tarjetas;
+   la home no las tiene: las tarjetas ya se separan con sombra y --tp-gap. */
+html body .wd-products.products-bordered-grid {
+	--wd-prods-brd: none;
+	border: 0;
+}
+/* ...y una sombra de 4 px (--wd-prod-shadow) en cada celda y en el carrusel de
+   relacionados, que se ve como linea. Se anula la variable, no la regla
+   (la del tema tiene 4 clases de especificidad). */
+html body .products-bordered-grid,
+html body .products-bordered-grid .wd-product {
+	--wd-prod-shadow: none;
+}
+
+/* --- 14. Ficha de producto (producto.html) --------------------------------
+   Caja de resumen con el mismo radio y sombra que las tarjetas de la home. */
+html body .product-summary-shadow .summary-inner {
+	border-radius: var(--tp-r-md);
+	box-shadow: var(--tp-shadow-sm);
+}
+@media (max-width: 575px) {
+	html body .product-summary-shadow .summary-inner { padding: var(--tp-s-4) var(--tp-s-3); }
+}
+/* Boton principal (COMPRAR). xts-theme_settings pinta [type="submit"] con el
+   naranja original #ff5a15 (3,1:1, falla AA) y gana a --btn-accented-bgcolor,
+   porque aqui el boton es <button type="submit">; en la home son <a>. */
+html body .single_add_to_cart_button {
+	min-height: var(--tp-tap);
+	padding-inline: var(--tp-s-4);
+	border-radius: var(--tp-r-pill);
+	background-color: var(--tp-ink);
+}
+html body .single_add_to_cart_button:hover {
+	background-color: var(--tp-ink-hover);
+}
+
+/* --- 15. Pestanas de la demo (Home page / Product list / Product) ---------
+   Barra propia de la copia estatica para moverse entre las 3 paginas. */
+.tp-demo-tabs {
+	display: flex;
+	justify-content: center;
+	gap: var(--tp-s-1);
+	padding: var(--tp-s-1);
+	background: var(--tp-navy);
+}
+.tp-demo-tabs a {
+	display: inline-flex;
+	align-items: center;
+	min-height: var(--tp-tap);
+	padding-inline: var(--tp-s-3);
+	border-radius: var(--tp-r-pill);
+	color: #fff;
+	font-weight: 700;
+	text-decoration: none;
+}
+.tp-demo-tabs a:hover {
+	background: color-mix(in srgb, #fff 15%, transparent);
+	color: #fff;
+}
+.tp-demo-tabs a[aria-current="page"] {
+	background: #fff;
+	color: var(--tp-navy);
+}
+@media (max-width: 575px) {
+	.tp-demo-tabs { gap: 4px; }
+	.tp-demo-tabs a { padding-inline: var(--tp-s-2); font-size: 13px; }
+}
