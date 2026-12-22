@@ -13,4 +13,4 @@ dependencyResolutionManagement {
     }
 }
 rootProject.name = "topepp"
-include(":app")
+include(":app", ":compartido")

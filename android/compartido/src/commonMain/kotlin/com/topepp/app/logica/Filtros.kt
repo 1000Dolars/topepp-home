@@ -2,8 +2,6 @@ package com.topepp.app.logica
 
 import com.topepp.app.data.Producto
 import kotlinx.serialization.Serializable
-import java.text.Collator
-import java.util.Locale
 
 enum class Orden(val texto: String) {
     RECOMENDADOS("Recomendados"), MENOR_PRECIO("Menor precio"), MAYOR_PRECIO("Mayor precio"), NOMBRE("Nombre: A-Z")
@@ -68,7 +66,7 @@ fun filtrar(
         Orden.RECOMENDADOS -> visibles
         Orden.MENOR_PRECIO -> visibles.sortedBy { it.min }
         Orden.MAYOR_PRECIO -> visibles.sortedByDescending { it.min }
-        Orden.NOMBRE -> visibles.sortedWith(compareBy(Collator.getInstance(Locale.forLanguageTag("es"))) { it.nombre })
+        Orden.NOMBRE -> visibles.sortedWith(compareBy(comparadorEspanol()) { it.nombre })
     }
 }
 

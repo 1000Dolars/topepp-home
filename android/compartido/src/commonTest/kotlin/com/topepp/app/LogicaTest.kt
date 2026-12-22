@@ -11,6 +11,7 @@ import com.topepp.app.logica.actualizar
 import com.topepp.app.logica.agregar
 import com.topepp.app.logica.cambiarCantidad
 import com.topepp.app.logica.coincide
+import com.topepp.app.logica.comparadorEspanol
 import com.topepp.app.logica.disponibles
 import com.topepp.app.logica.enlaceWhatsapp
 import com.topepp.app.logica.envioGratis
@@ -22,11 +23,11 @@ import com.topepp.app.logica.soles
 import com.topepp.app.logica.terminos
 import com.topepp.app.logica.textoPrecio
 import com.topepp.app.logica.total
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
-import org.junit.Test
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 class LogicaTest {
     private fun producto(min: Int = 1000, max: Int = min, soloCotizar: Boolean = false) =
@@ -46,6 +47,20 @@ class LogicaTest {
         assertFalse(coincide(texto, terminos("casco guante")))
     }
 
+    // ---------- Orden por nombre ----------
+
+    @Test fun `ordena la ene despues de la n`() =
+        assertEquals(listOf("nube", "ñandu", "oso"), listOf("oso", "ñandu", "nube").sortedWith(comparadorEspanol()))
+
+    @Test fun `ordena sin separar mayusculas ni tildes`() =
+        assertEquals(listOf("arnés", "Botas", "casco"), listOf("casco", "Botas", "arnés").sortedWith(comparadorEspanol()))
+
+    /** Al copiar de una web o un PDF llegan espacios «duros» (U+00A0), que cada sistema trata distinto. */
+    @Test fun `separa las palabras pegadas desde una web`() {
+        assertEquals(terminos("guante nitrilo"), terminos("guante\u00A0nitrilo"))
+        assertEquals(terminos("topepp 1043"), terminos("topepp\u00A01043"))
+    }
+
     // ---------- Precios ----------
 
     @Test fun `formato de soles`() {
@@ -53,6 +68,8 @@ class LogicaTest {
         assertEquals("S/ 1,234.05", soles(123_405))
         assertEquals("S/ 10.00 – S/ 20.00", textoPrecio(producto(1000, 2000)))
     }
+
+    @Test fun `soles con millones`() = assertEquals("S/ 2,497,500,000.00", soles(249_750_000_000L))
 
     @Test fun `precio segun la variante`() {
         val d = Detalle(
@@ -63,9 +80,9 @@ class LogicaTest {
             ),
         )
         val p = producto(1000, 2000)
-        assertNull("faltan opciones", precioElegido(p, d, mapOf("talla" to "s")))
+        assertNull(precioElegido(p, d, mapOf("talla" to "s")), "faltan opciones")
         assertEquals(2000, precioElegido(p, d, mapOf("talla" to "m", "color" to "azul")))
-        assertNull("combinación que no existe", precioElegido(p, d, mapOf("talla" to "s", "color" to "azul")))
+        assertNull(precioElegido(p, d, mapOf("talla" to "s", "color" to "azul")), "combinación que no existe")
         assertEquals(setOf("rojo"), disponibles(d, "color", mapOf("talla" to "s")))
         assertEquals(setOf("s", "m"), disponibles(d, "talla", mapOf("talla" to "s")))
     }
@@ -73,8 +90,8 @@ class LogicaTest {
     @Test fun `sin precio por variante no se puede comprar`() {
         val d = Detalle(opciones = listOf(opcion("talla", "s")))
         assertNull(precioElegido(producto(1000, 2000, soloCotizar = true), d, mapOf("talla" to "s")))
-        assertEquals("un solo precio", 1000, precioElegido(producto(), d, mapOf("talla" to "s")))
-        assertEquals("sin opciones", 1000, precioElegido(producto(), Detalle(), emptyMap()))
+        assertEquals(1000, precioElegido(producto(), d, mapOf("talla" to "s")), "un solo precio")
+        assertEquals(1000, precioElegido(producto(), Detalle(), emptyMap()), "sin opciones")
     }
 
     // ---------- Carrito ----------
@@ -91,15 +108,15 @@ class LogicaTest {
         val guardada = linea(precio = 500, cantidad = 4, elegidas = mapOf("Talla" to "M"))
         val nueva = actualizar(guardada, producto(min = 1200), d)
         assertEquals(1200, nueva?.precio)
-        assertEquals("la cantidad no cambia", 4, nueva?.cantidad)
-        assertEquals("es la misma línea", guardada.id, nueva?.id)
-        assertNull("la talla ya no existe", actualizar(linea(elegidas = mapOf("Talla" to "XL")), producto(), d))
-        assertNull("ahora pide talla", actualizar(linea(), producto(), d))
-        assertNull("ya no tiene opciones", actualizar(guardada, producto(), Detalle()))
-        assertNull("ahora solo se cotiza", actualizar(guardada, producto(1000, 2000, soloCotizar = true), d))
+        assertEquals(4, nueva?.cantidad, "la cantidad no cambia")
+        assertEquals(guardada.id, nueva?.id, "es la misma línea")
+        assertNull(actualizar(linea(elegidas = mapOf("Talla" to "XL")), producto(), d), "la talla ya no existe")
+        assertNull(actualizar(linea(), producto(), d), "ahora pide talla")
+        assertNull(actualizar(guardada, producto(), Detalle()), "ya no tiene opciones")
+        assertNull(actualizar(guardada, producto(1000, 2000, soloCotizar = true), d), "ahora solo se cotiza")
     }
 
-    @Test fun `si la web corrige un texto, la linea sigue en el carrito`() {
+    @Test fun `si la web corrige un texto la linea sigue en el carrito`() {
         val guardada = linea(elegidas = mapOf("pa_talla" to "8")).copy(opciones = mapOf("Numero" to "Talla 8 = M"))
         val d = Detalle(opciones = listOf(Opcion("pa_talla", "Número", listOf(Valor("8", "Talla 8 (M)")))))
         val nueva = actualizar(guardada, producto(), d)
@@ -111,9 +128,10 @@ class LogicaTest {
         val c = listOf(linea(elegidas = mapOf("color" to "rojo", "talla" to "m")))
             .agregar(linea(elegidas = mapOf("talla" to "m", "color" to "rojo")))
         assertEquals(2, c.single().cantidad)
+        assertEquals("A1{color=rojo, talla=m}", c.single().id)
     }
 
-    @Test fun `cantidad entre 1 y 999, y cero quita`() {
+    @Test fun `cantidad entre 1 y 999 y cero quita`() {
         val c = listOf(linea(cantidad = 998)).agregar(linea(cantidad = 50))
         assertEquals(999, c.single().cantidad)
         assertEquals(emptyList<Linea>(), c.cambiarCantidad(c.single().id, 0))
@@ -144,6 +162,9 @@ class LogicaTest {
             enlaceWhatsapp("51962848748", "Guante & casco + 1\n¿precio?"),
         )
     }
+
+    @Test fun `el enlace admite emojis`() =
+        assertEquals("https://wa.me/1?text=%F0%9F%A7%A4", enlaceWhatsapp("1", "🧤"))
 
     @Test fun `la cotizacion lleva todo lo que ventas necesita`() {
         val partidas = listOf(

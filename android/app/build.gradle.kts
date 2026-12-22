@@ -33,11 +33,10 @@ android {
     buildFeatures {
         compose = true
     }
-    // Las pruebas leen el catálogo real, para detectar datos que la app no entienda.
-    sourceSets["test"].resources.srcDir("src/main/assets")
 }
 
 dependencies {
+    implementation(project(":compartido"))
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.compose.material3)
     implementation(libs.androidx.activity.compose)
@@ -47,5 +46,4 @@ dependencies {
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.coil.compose)
     implementation(libs.coil.network.okhttp)
-    testImplementation(libs.junit)
 }

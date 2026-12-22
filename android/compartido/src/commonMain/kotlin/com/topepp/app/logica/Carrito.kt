@@ -23,7 +23,7 @@ data class Linea(
     val venta: String = "",
 ) {
     /** Ordenadas: si la web cambia el orden de las opciones, sigue siendo la misma línea. */
-    val id get() = sku + elegidas.toSortedMap()
+    val id get() = sku + elegidas.toList().sortedBy { it.first }.toMap()
     val subtotal get() = precio.toLong() * cantidad
 }
 

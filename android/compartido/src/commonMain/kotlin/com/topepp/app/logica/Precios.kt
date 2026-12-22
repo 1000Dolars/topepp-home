@@ -3,11 +3,13 @@ package com.topepp.app.logica
 import com.topepp.app.data.Detalle
 import com.topepp.app.data.Producto
 import com.topepp.app.data.Variante
-import java.util.Locale
 
 /** 123405 -> «S/ 1,234.05», como en la tienda. */
-fun soles(centimos: Long): String =
-    String.format(Locale.US, "S/ %,d.%02d", centimos / 100, centimos % 100)
+fun soles(centimos: Long): String {
+    // Del revés, para agrupar de tres en tres desde las unidades.
+    val enteros = (centimos / 100).toString().reversed().chunked(3).joinToString(",").reversed()
+    return "S/ $enteros." + (centimos % 100).toString().padStart(2, '0')
+}
 
 fun soles(centimos: Int) = soles(centimos.toLong())
 

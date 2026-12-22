@@ -1,15 +1,20 @@
 package com.topepp.app.logica
 
-import java.net.URLEncoder
-
 private val ruc = Regex("\\d{11}")
 
 /** Opcional: quien compra como persona no tiene RUC de empresa. */
 fun rucValido(texto: String) = texto.isEmpty() || ruc.matches(texto)
 
 fun enlaceWhatsapp(numero: String, mensaje: String) =
-    // URLEncoder escribe los espacios como «+»; en un enlace deben ser «%20».
-    "https://wa.me/$numero?text=" + URLEncoder.encode(mensaje, "UTF-8").replace("+", "%20")
+    "https://wa.me/$numero?text=" + codificar(mensaje)
+
+private const val SIN_CODIFICAR = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_.*"
+
+/** Cada byte que no sea una letra o número simple pasa a «%XX»: así ningún texto rompe el enlace. */
+private fun codificar(texto: String) = texto.encodeToByteArray().joinToString("") { byte ->
+    val letra = byte.toInt().toChar()
+    if (letra in SIN_CODIFICAR) letra.toString() else "%" + byte.toHexString(HexFormat.UpperCase)
+}
 
 /** Un producto de la cotización. */
 data class Partida(

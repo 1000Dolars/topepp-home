@@ -11,14 +11,13 @@ import com.topepp.app.logica.TipoFiltro
 import com.topepp.app.logica.actualizar
 import com.topepp.app.logica.facetas
 import com.topepp.app.logica.filtrar
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
-import org.junit.Test
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 /** Usa los mismos archivos que van dentro de la app. */
 class CatalogoRealTest {
-    private fun leer(ruta: String) = checkNotNull(javaClass.getResource("/$ruta")) { ruta }.readText()
-    private val catalogo = Catalogo(json.decodeFromString<Indice>(leer("indice.json")))
+    private val catalogo = Catalogo(json.decodeFromString<Indice>(leerCatalogo("indice.json")))
     private fun buscar(texto: String) = filtrar(catalogo.productos, texto).map { it.nombre }
 
     @Test fun `estan todos los productos y categorias`() {
@@ -29,25 +28,25 @@ class CatalogoRealTest {
 
     @Test fun `cada producto tiene su detalle y se entiende`() {
         for (p in catalogo.productos) {
-            val d = json.decodeFromString<Detalle>(leer("detalle/${p.sku}.json"))
-            assertTrue(p.sku, d.fotos.isNotEmpty() && d.descripcion.isNotEmpty())
-            assertTrue(p.sku, d.fotos.all { it.startsWith("https://") })
-            assertEquals(p.sku, p.soloCotizar, p.min != p.max && d.variantes.isEmpty())
+            val d = json.decodeFromString<Detalle>(leerCatalogo("detalle/${p.sku}.json"))
+            assertTrue(d.fotos.isNotEmpty() && d.descripcion.isNotEmpty(), p.sku)
+            assertTrue(d.fotos.all { it.startsWith("https://") }, p.sku)
+            assertEquals(p.soloCotizar, p.min != p.max && d.variantes.isEmpty(), p.sku)
         }
     }
 
     @Test fun `las categorias del menu existen y tienen productos`() {
         val menu = catalogo.epp.flatMap { it.categorias } + catalogo.industrial + catalogo.otros
-        for (id in menu) assertTrue(id, catalogo.productosDe(id).isNotEmpty())
+        for (id in menu) assertTrue(catalogo.productosDe(id).isNotEmpty(), id)
         assertEquals(8, catalogo.portada.size)
     }
 
-    @Test fun `busca sin tildes, en plural y por codigo`() {
+    @Test fun `busca sin tildes en plural y por codigo`() {
         assertTrue(buscar("cascos").isNotEmpty())
         assertEquals(buscar("tapón auditivo"), buscar("TAPON AUDITIVO"))
         assertEquals(listOf("11-561 ANSELL"), buscar("topepp1043"))
-        assertEquals("código con espacio", listOf("11-561 ANSELL"), buscar("topepp 1043"))
-        assertTrue("marca y medida", buscar("bolsas topepp 220").isNotEmpty())
+        assertEquals(listOf("11-561 ANSELL"), buscar("topepp 1043"), "código con espacio")
+        assertTrue(buscar("bolsas topepp 220").isNotEmpty(), "marca y medida")
         assertEquals(emptyList<String>(), buscar("xyzxyz"))
         assertEquals(1262, buscar("   ").size)
     }
@@ -57,7 +56,7 @@ class CatalogoRealTest {
         assertTrue(buscar("papelería").isNotEmpty())
         // Casi todos los códigos empiezan por TOPEPP: no deben contar como marca.
         val topepp = filtrar(catalogo.productos, "topepp")
-        assertTrue("${topepp.size}", topepp.size in 190..210)
+        assertTrue(topepp.size in 190..210, "${topepp.size}")
     }
 
     @Test fun `las tallas de ropa van de menor a mayor`() {
@@ -75,8 +74,8 @@ class CatalogoRealTest {
 
     @Test fun `la foto de cada variante esta en la galeria`() {
         for (p in catalogo.productos) {
-            val d = json.decodeFromString<Detalle>(leer("detalle/${p.sku}.json"))
-            assertTrue(p.sku, d.variantes.all { it.foto.isEmpty() || it.foto in d.fotos })
+            val d = json.decodeFromString<Detalle>(leerCatalogo("detalle/${p.sku}.json"))
+            assertTrue(d.variantes.all { it.foto.isEmpty() || it.foto in d.fotos }, p.sku)
         }
     }
 
@@ -84,7 +83,7 @@ class CatalogoRealTest {
         val guantes = filtrar(catalogo.productos, "guante")
         for (faceta in facetas(guantes)) for ((valor, cuantos) in faceta.valores) {
             val f = Filtros().alternar(faceta.tipo, valor)
-            assertEquals("${faceta.titulo}: $valor", cuantos, filtrar(catalogo.productos, "guante", f).size)
+            assertEquals(cuantos, filtrar(catalogo.productos, "guante", f).size, "${faceta.titulo}: $valor")
         }
     }
 
@@ -97,17 +96,17 @@ class CatalogoRealTest {
     @Test fun `un carrito guardado recupera el precio actual de cada variante`() {
         var comprobadas = 0
         for (p in catalogo.productos) {
-            val d = json.decodeFromString<Detalle>(leer("detalle/${p.sku}.json"))
+            val d = json.decodeFromString<Detalle>(leerCatalogo("detalle/${p.sku}.json"))
             for (v in d.variantes) {
                 val vieja = Linea(p.sku, "Nombre viejo", "", precio = 1, cantidad = 3, elegidas = v.opciones)
-                assertEquals("${p.sku} ${v.opciones}", v.precio, actualizar(vieja, p, d)?.precio)
+                assertEquals(v.precio, actualizar(vieja, p, d)?.precio, "${p.sku} ${v.opciones}")
                 comprobadas++
             }
         }
         assertEquals(2384, comprobadas)
     }
 
-    @Test fun `filtra por marca y precio, y ordena`() {
+    @Test fun `filtra por marca y precio y ordena`() {
         val r = filtrar(catalogo.productos, "", Filtros(marcas = setOf("3M"), hasta = 5000), Orden.MAYOR_PRECIO)
         assertTrue(r.isNotEmpty() && r.all { "3M" in it.marcas && it.min <= 5000 })
         assertEquals(r.map { it.min }.sortedDescending(), r.map { it.min })
@@ -116,7 +115,7 @@ class CatalogoRealTest {
     @Test fun `el numero de cada filtro coincide con lo que muestra`() {
         val guantes = catalogo.productosDe("categoria/seguridad-industrial/para-las-manos/")
         for (grupo in facetas(guantes)) for ((valor, n) in grupo.valores) {
-            assertEquals("${grupo.titulo}: $valor", n, filtrar(guantes, "", Filtros().alternar(grupo.tipo, valor)).size)
+            assertEquals(n, filtrar(guantes, "", Filtros().alternar(grupo.tipo, valor)).size, "${grupo.titulo}: $valor")
         }
     }
 }
