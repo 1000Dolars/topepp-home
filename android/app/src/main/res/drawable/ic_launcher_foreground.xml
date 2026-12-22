@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Casco con lentes, inspirado en el logo. Zona visible segura: círculo central de 66 dp. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#FFFFFF"
+        android:pathData="M34,55 C34,43 41,34 50,32 L50,46 L58,46 L58,32 C67,34 74,43 74,55 L78,55 C79.700,55 81,56.300 81,58 C81,59.700 79.700,61 78,61 L30,61 C28.300,61 27,59.700 27,58 C27,56.300 28.300,55 30,55 Z" />
+    <path android:fillColor="#FFFFFF"
+        android:pathData="M37,64 L71,64 L71,69 C71,72.900 67.900,76 64,76 L60,76 L54,70 L48,76 L44,76 C40.100,76 37,72.900 37,69 Z" />
+</vector>
