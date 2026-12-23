@@ -1,0 +1,75 @@
+# iOS solo se compila en un Mac: GitHub presta uno gratis a los repos públicos.
+name: iOS
+
+on:
+  push:
+    branches: [app-ios]
+    paths: ["android/**", "ios/**", ".github/workflows/ios.yml"]
+  workflow_dispatch:
+
+# Solo leer el código: este flujo no usa claves ni puede cambiar nada del repo.
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pruebas:
+    name: Precios, carrito y catálogo en el simulador
+    runs-on: macos-26
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Pruebas
+        working-directory: android
+        run: ./gradlew :compartido:iosSimulatorArm64Test --console=plain
+      - name: Contar pruebas
+        if: always()
+        working-directory: android/compartido/build/test-results/iosSimulatorArm64Test
+        run: grep -h '<testsuite ' *.xml
+      - name: Guardar informe
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: informe-pruebas
+          path: android/compartido/build/reports/tests
+
+  app:
+    name: App y recorrido de compra
+    runs-on: macos-26
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Compilar
+        working-directory: ios
+        run: >
+          xcodebuild build-for-testing -project TopEpp.xcodeproj -scheme TopEpp
+          -destination 'platform=iOS Simulator,name=iPhone 17'
+          -derivedDataPath build CODE_SIGNING_ALLOWED=NO
+      - name: Preparar el .zip para Appetize
+        run: ditto -c -k --keepParent ios/build/Build/Products/Debug-iphonesimulator/TopEpp.app TopEpp-simulador.zip
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: TopEpp-simulador
+          path: TopEpp-simulador.zip
+      - name: Recorrido de compra
+        working-directory: ios
+        run: >
+          xcodebuild test-without-building -project TopEpp.xcodeproj -scheme TopEpp
+          -destination 'platform=iOS Simulator,name=iPhone 17'
+          -derivedDataPath build -resultBundlePath recorrido.xcresult
+      - name: Sacar las capturas
+        if: always()
+        working-directory: ios
+        run: xcrun xcresulttool export attachments --path recorrido.xcresult --output-path capturas
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: capturas
+          path: ios/capturas
