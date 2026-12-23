@@ -20,7 +20,9 @@ final class RecorridoTest: XCTestCase {
         // DELICADO (dinero): el calibre 35 cuesta S/ 20.00 y el 25, S/ 15.00. Si cambia el catálogo, cambia esta prueba.
         tocar("Guantes de jebe ETERNA")
         ver("S/ 15.00 – S/ 20.00")
+        bajarHasta("Calibre 35")
         tocar("Calibre 35")
+        bajarHasta("Más")
         tocar("Más")
         capturar("3-ficha", cuandoAparezca: "Cantidad: 2")
         tocar("Añadir al carrito")
@@ -56,6 +58,13 @@ final class RecorridoTest: XCTestCase {
         if elemento(texto).waitForExistence(timeout: 20) { return }
         capturar("fallo")
         XCTFail("No aparece «\(texto)»\n\(app.debugDescription)")
+    }
+
+    /// Compose solo crea lo que cabe en pantalla: lo de más abajo no existe hasta deslizar.
+    private func bajarHasta(_ texto: String) {
+        for _ in 0..<5 where !(elemento(texto).exists && elemento(texto).isHittable) {
+            app.swipeUp(velocity: .slow)
+        }
     }
 
     private func tocar(_ texto: String) {

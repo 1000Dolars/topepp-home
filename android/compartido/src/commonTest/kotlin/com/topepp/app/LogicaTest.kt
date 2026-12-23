@@ -13,6 +13,7 @@ import com.topepp.app.logica.cambiarCantidad
 import com.topepp.app.logica.coincide
 import com.topepp.app.logica.comparadorEspanol
 import com.topepp.app.logica.disponibles
+import com.topepp.app.logica.enlaceAscii
 import com.topepp.app.logica.enlaceWhatsapp
 import com.topepp.app.logica.envioGratis
 import com.topepp.app.logica.mensajeCotizacion
@@ -59,6 +60,11 @@ class LogicaTest {
     @Test fun `separa las palabras pegadas desde una web`() {
         assertEquals(terminos("guante nitrilo"), terminos("guante\u00A0nitrilo"))
         assertEquals(terminos("topepp 1043"), terminos("topepp\u00A01043"))
+    }
+
+    /** Hay fichas técnicas con «″» o «´» en su dirección: iOS 15 y 16 no las abren si no van codificadas. */
+    @Test fun `codifica solo lo que no es ASCII en un enlace`() {
+        assertEquals("https://a.pe/tubo-2%E2%80%B3.pdf?x=%20&y=1", enlaceAscii("https://a.pe/tubo-2″.pdf?x=%20&y=1"))
     }
 
     // ---------- Precios ----------

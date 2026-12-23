@@ -1,5 +1,6 @@
 package com.topepp.app.ui
 
+import com.topepp.app.logica.enlaceAscii
 import platform.Foundation.NSURL
 import platform.UIKit.UIAlertAction
 import platform.UIKit.UIAlertActionStyleDefault
@@ -10,7 +11,7 @@ import platform.UIKit.UIViewController
 
 /** Abre WhatsApp, el teléfono, el correo o un PDF. En «tel:», iOS pregunta antes de llamar. */
 fun UIViewController.abrir(enlace: String) {
-    val direccion = NSURL.URLWithString(enlace) ?: return avisarSinApp()
+    val direccion = NSURL.URLWithString(enlaceAscii(enlace)) ?: return avisarSinApp()
     UIApplication.sharedApplication.openURL(direccion, emptyMap<Any?, Any>()) { abierto ->
         if (!abierto) avisarSinApp()
     }

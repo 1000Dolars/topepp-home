@@ -16,6 +16,11 @@ private fun codificar(texto: String) = texto.encodeToByteArray().joinToString(""
     if (letra in SIN_CODIFICAR) letra.toString() else "%" + byte.toHexString(HexFormat.UpperCase)
 }
 
+/** Codifica letras como «″» y deja igual lo demás, también los «%XX» que ya traiga. */
+fun enlaceAscii(enlace: String) = enlace.encodeToByteArray().joinToString("") { byte ->
+    if (byte >= 0) byte.toInt().toChar().toString() else "%" + byte.toHexString(HexFormat.UpperCase)
+}
+
 /** Un producto de la cotización. */
 data class Partida(
     val nombre: String,

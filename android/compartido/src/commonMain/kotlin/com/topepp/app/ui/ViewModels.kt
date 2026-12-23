@@ -36,7 +36,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlin.time.Clock
 
-/** En los tres primeros, SavedStateHandle conserva lo elegido si el sistema cierra la app en segundo plano. */
+/** En los tres primeros, SavedStateHandle conserva lo elegido si Android cierra la app en segundo plano. En iOS no. */
 class ListadoViewModel(
     repositorio: CatalogoRepository,
     private val idCategoria: String,
