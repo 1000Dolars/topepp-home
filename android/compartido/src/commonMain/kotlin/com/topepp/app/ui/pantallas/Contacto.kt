@@ -29,6 +29,7 @@ import com.topepp.app.logica.enlaceWhatsapp
 import com.topepp.app.logica.mensajeCotizacion
 import com.topepp.app.logica.rucValido
 import com.topepp.app.ui.CotizacionViewModel
+import com.topepp.app.ui.OcultarEnRecientes
 import com.topepp.app.ui.tema.BarraSuperior
 import com.topepp.app.ui.tema.Boton
 import com.topepp.app.ui.tema.Cargando
@@ -76,6 +77,7 @@ private fun Dato(titulo: String, valor: String, alPulsar: (() -> Unit)?) {
 fun PantallaCotizacion(
     vm: CotizacionViewModel, partidas: List<Partida>, whatsapp: String, abrir: (String) -> Unit, alVolver: () -> Unit,
 ) {
+    OcultarEnRecientes()
     val faltaNombre = vm.nombre.isBlank()
     val faltaNota = partidas.isEmpty() && vm.nota.isBlank()
 
