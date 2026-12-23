@@ -1,6 +1,5 @@
 package com.topepp.app.ui
 
-import android.content.Context
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -24,7 +23,6 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
 import androidx.lifecycle.compose.dropUnlessResumed
@@ -38,6 +36,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
+import com.topepp.app.data.Almacen
 import com.topepp.app.data.Catalogo
 import com.topepp.app.data.CatalogoRepository
 import com.topepp.app.data.json
@@ -77,13 +76,11 @@ private val pestanas = listOf(
     Pestana(RutaContacto, Icono.CONTACTO, "Contacto"),
 )
 
+/** [abrir] muestra un enlace (WhatsApp, teléfono, correo o PDF) con la app que tenga el cliente. */
 @Composable
-fun AppUi(repositorio: CatalogoRepository) {
+fun AppUi(repositorio: CatalogoRepository, almacen: Almacen, abrir: (String) -> Unit) {
     val nav = rememberNavController()
-    val contexto = LocalContext.current.applicationContext
-    val carrito = viewModel {
-        CarritoViewModel(repositorio, contexto.getSharedPreferences("carrito", Context.MODE_PRIVATE))
-    }
+    val carrito = viewModel { CarritoViewModel(repositorio, almacen) }
     val catalogo by produceState<Catalogo?>(null) { value = repositorio.catalogo() }
     val destino = nav.currentBackStackEntryAsState().value?.destination
     // Ficha, Pago y Cotización tienen su propio botón abajo.
@@ -115,7 +112,7 @@ fun AppUi(repositorio: CatalogoRepository) {
                 popEnterTransition = { fadeIn(tween(200)) }, popExitTransition = { fadeOut(tween(120)) },
             ) {
                 composable<RutaInicio> {
-                    PantallaInicio(catalogo, irABuscar, irACategoria, irAFicha) { nav.navigate(RutaCotizacion()) }
+                    PantallaInicio(catalogo, abrir, irABuscar, irACategoria, irAFicha) { nav.navigate(RutaCotizacion()) }
                 }
                 composable<RutaCategorias> { PantallaCategorias(catalogo, irABuscar, irACategoria) }
                 composable<RutaListado> { entrada ->
@@ -131,6 +128,7 @@ fun AppUi(repositorio: CatalogoRepository) {
                     PantallaFicha(
                         viewModel { FichaViewModel(repositorio, sku, createSavedStateHandle()) },
                         whatsapp = catalogo?.empresa?.whatsapp.orEmpty(),
+                        abrir = abrir,
                         alAgregar = carrito::agregar,
                         alVolver = volver(nav),
                         irACategoria = irACategoria,
@@ -161,9 +159,9 @@ fun AppUi(repositorio: CatalogoRepository) {
                             Partida(it.nombre, it.sku, r.cantidad, json.decodeFromString(r.opciones), it.venta)
                         }
                     }
-                    PantallaCotizacion(viewModel { CotizacionViewModel() }, partidas, c.empresa.whatsapp, volver(nav))
+                    PantallaCotizacion(viewModel { CotizacionViewModel() }, partidas, c.empresa.whatsapp, abrir, volver(nav))
                 }
-                composable<RutaContacto> { PantallaContacto(catalogo?.empresa) { nav.navigate(RutaCotizacion()) } }
+                composable<RutaContacto> { PantallaContacto(catalogo?.empresa, abrir) { nav.navigate(RutaCotizacion()) } }
             }
         }
     }

@@ -25,17 +25,16 @@ import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
-import com.topepp.app.R
 import com.topepp.app.data.Catalogo
 import com.topepp.app.data.Zona
 import com.topepp.app.logica.enlaceWhatsapp
+import com.topepp.app.recursos.Res
+import com.topepp.app.recursos.logo
 import com.topepp.app.ui.tema.Boton
 import com.topepp.app.ui.tema.BuscadorFalso
 import com.topepp.app.ui.tema.Colores
@@ -45,21 +44,21 @@ import com.topepp.app.ui.tema.Margen
 import com.topepp.app.ui.tema.Redondeo
 import com.topepp.app.ui.tema.TarjetaProducto
 import com.topepp.app.ui.tema.Titulo
-import com.topepp.app.ui.tema.abrir
+import org.jetbrains.compose.resources.painterResource
 
 /** [catalogo] es null un instante al abrir: la parte de arriba se dibuja sin esperarlo. */
 @Composable
 fun PantallaInicio(
     catalogo: Catalogo?,
+    abrir: (String) -> Unit,
     irABuscar: () -> Unit,
     irACategoria: (String) -> Unit,
     irAFicha: (String) -> Unit,
     irACotizar: () -> Unit,
 ) {
-    val contexto = LocalContext.current
     Column(Modifier.fillMaxSize().statusBarsPadding()) {
         Column(Modifier.padding(horizontal = Margen, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Image(painterResource(R.drawable.logo), "TopEpp", Modifier.height(40.dp))
+            Image(painterResource(Res.drawable.logo), "TopEpp", Modifier.height(40.dp))
             BuscadorFalso(irABuscar)
         }
         HorizontalDivider(color = Colores.Linea)
@@ -102,7 +101,7 @@ fun PantallaInicio(
             }
             item {
                 Empresas(irACotizar) {
-                    contexto.abrir(
+                    abrir(
                         enlaceWhatsapp(catalogo.empresa.whatsapp, "Hola, quiero cotizar equipos de protección para mi empresa."),
                     )
                 }
@@ -127,7 +126,7 @@ private fun Portada(irAProductos: () -> Unit, irACotizar: () -> Unit) {
             Boton("Solicitar cotización", irACotizar, Modifier.fillMaxWidth(), EstiloBoton.BORDE)
         }
         AsyncImage(
-            R.drawable.portada, null, Modifier.fillMaxWidth().height(200.dp),
+            Res.getUri("drawable/portada.jpg"), null, Modifier.fillMaxWidth().height(200.dp),
             contentScale = ContentScale.Crop, alignment = BiasAlignment(-0.4f, 0f),
         )
     }

@@ -19,7 +19,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
@@ -37,13 +36,11 @@ import com.topepp.app.ui.tema.Colores
 import com.topepp.app.ui.tema.EstiloBoton
 import com.topepp.app.ui.tema.Margen
 import com.topepp.app.ui.tema.Redondeo
-import com.topepp.app.ui.tema.abrir
 
 private const val SITIO = "https://www.topepp.com"
 
 @Composable
-fun PantallaContacto(empresa: Empresa?, irACotizar: () -> Unit) {
-    val contexto = LocalContext.current
+fun PantallaContacto(empresa: Empresa?, abrir: (String) -> Unit, irACotizar: () -> Unit) {
     Column(Modifier.fillMaxSize()) {
         BarraSuperior("Contacto", null)
         if (empresa == null) return@Column Cargando()
@@ -51,16 +48,16 @@ fun PantallaContacto(empresa: Empresa?, irACotizar: () -> Unit) {
             Boton("Solicitar cotización", irACotizar, Modifier.fillMaxWidth())
             Boton(
                 "Escribir por WhatsApp",
-                { contexto.abrir(enlaceWhatsapp(empresa.whatsapp, "Hola, estoy interesado en sus productos.")) },
+                { abrir(enlaceWhatsapp(empresa.whatsapp, "Hola, estoy interesado en sus productos.")) },
                 Modifier.fillMaxWidth(), EstiloBoton.BORDE,
             )
-            empresa.telefonos.forEach { t -> Dato("Teléfono", t) { contexto.abrir("tel:" + t.replace(" ", "")) } }
-            Dato("Correo", empresa.correo) { contexto.abrir("mailto:${empresa.correo}") }
+            empresa.telefonos.forEach { t -> Dato("Teléfono", t) { abrir("tel:" + t.replace(" ", "")) } }
+            Dato("Correo", empresa.correo) { abrir("mailto:${empresa.correo}") }
             Dato("Dirección", empresa.direccion, null)
-            Dato("Tus derechos", "Libro de Reclamaciones") { contexto.abrir("$SITIO/libro-de-reclamaciones/") }
-            Dato("Tus derechos", "Reembolso y garantía") { contexto.abrir("$SITIO/politica-de-reembolso/") }
-            Dato("Legal", "Privacidad") { contexto.abrir("$SITIO/politica-de-privacidad/") }
-            Dato("Legal", "Términos y condiciones") { contexto.abrir("$SITIO/terminos-y-condiciones-de-uso/") }
+            Dato("Tus derechos", "Libro de Reclamaciones") { abrir("$SITIO/libro-de-reclamaciones/") }
+            Dato("Tus derechos", "Reembolso y garantía") { abrir("$SITIO/politica-de-reembolso/") }
+            Dato("Legal", "Privacidad") { abrir("$SITIO/politica-de-privacidad/") }
+            Dato("Legal", "Términos y condiciones") { abrir("$SITIO/terminos-y-condiciones-de-uso/") }
         }
     }
 }
@@ -76,8 +73,9 @@ private fun Dato(titulo: String, valor: String, alPulsar: (() -> Unit)?) {
 
 /** DELICADO (datos personales): nombre y RUC no se guardan (ver CotizacionViewModel); solo van en el mensaje que el cliente envía. */
 @Composable
-fun PantallaCotizacion(vm: CotizacionViewModel, partidas: List<Partida>, whatsapp: String, alVolver: () -> Unit) {
-    val contexto = LocalContext.current
+fun PantallaCotizacion(
+    vm: CotizacionViewModel, partidas: List<Partida>, whatsapp: String, abrir: (String) -> Unit, alVolver: () -> Unit,
+) {
     val faltaNombre = vm.nombre.isBlank()
     val faltaNota = partidas.isEmpty() && vm.nota.isBlank()
 
@@ -127,7 +125,7 @@ fun PantallaCotizacion(vm: CotizacionViewModel, partidas: List<Partida>, whatsap
                 {
                     vm.intentado = true
                     if (!faltaNombre && !faltaNota && rucValido(vm.ruc)) {
-                        contexto.abrir(enlaceWhatsapp(whatsapp, mensajeCotizacion(vm.nombre.trim(), vm.ruc, vm.nota.trim(), partidas)))
+                        abrir(enlaceWhatsapp(whatsapp, mensajeCotizacion(vm.nombre.trim(), vm.ruc, vm.nota.trim(), partidas)))
                     }
                 },
                 Modifier.fillMaxWidth(),

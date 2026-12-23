@@ -1,6 +1,5 @@
 package com.topepp.app.ui.pantallas
 
-import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -41,6 +40,9 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.navigationevent.NavigationEventInfo
+import androidx.navigationevent.compose.NavigationBackHandler
+import androidx.navigationevent.compose.rememberNavigationEventState
 import com.topepp.app.logica.Linea
 import com.topepp.app.logica.MetodoPago
 import com.topepp.app.logica.envioGratis
@@ -174,7 +176,7 @@ fun PantallaPago(vm: CarritoViewModel, alVolver: () -> Unit, irAInicio: () -> Un
     Column(Modifier.fillMaxSize().navigationBarsPadding()) {
         // Salir a mitad vaciaría el carrito sin mostrar el resultado.
         val procesando = vm.pago == EstadoPago.Procesando
-        BackHandler(enabled = procesando) {}
+        NavigationBackHandler(rememberNavigationEventState(NavigationEventInfo.None), isBackEnabled = procesando) {}
         BarraSuperior("Pago", if (procesando) null else alVolver)
         AvisoDemostracion()
         when (val pago = vm.pago) {

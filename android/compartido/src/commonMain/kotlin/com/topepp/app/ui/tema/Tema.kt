@@ -6,11 +6,14 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
-import com.topepp.app.R
+import com.topepp.app.recursos.Res
+import com.topepp.app.recursos.lato_black
+import com.topepp.app.recursos.lato_bold
+import com.topepp.app.recursos.lato_regular
+import org.jetbrains.compose.resources.Font
 
 /** Paleta de scripts/v2/tp.css. Sobre naranja el texto va en azul marino (5,09:1); en blanco daría 3,12:1. */
 object Colores {
@@ -26,17 +29,16 @@ object Colores {
     val Blanco = Color.White
 }
 
-private val Lato = FontFamily(
-    Font(R.font.lato_regular, FontWeight.Normal),
-    Font(R.font.lato_bold, FontWeight.Bold),
-    Font(R.font.lato_black, FontWeight.Black),
-)
-
-private fun estilo(tamano: Int, alto: Int, peso: FontWeight = FontWeight.Normal) =
-    TextStyle(fontFamily = Lato, fontWeight = peso, fontSize = tamano.sp, lineHeight = alto.sp)
-
 @Composable
 fun TemaTopEpp(contenido: @Composable () -> Unit) {
+    val lato = FontFamily(
+        Font(Res.font.lato_regular, FontWeight.Normal),
+        Font(Res.font.lato_bold, FontWeight.Bold),
+        Font(Res.font.lato_black, FontWeight.Black),
+    )
+    fun estilo(tamano: Int, alto: Int, peso: FontWeight = FontWeight.Normal) =
+        TextStyle(fontFamily = lato, fontWeight = peso, fontSize = tamano.sp, lineHeight = alto.sp)
+
     MaterialTheme(
         // Claro fijo: el rediseño no tiene versión oscura.
         colorScheme = lightColorScheme(

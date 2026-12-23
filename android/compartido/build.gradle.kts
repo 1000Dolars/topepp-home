@@ -4,7 +4,9 @@ import org.jetbrains.kotlin.gradle.targets.native.tasks.KotlinNativeSimulatorTes
 plugins {
     alias(libs.plugins.kotlin.multiplatform)
     alias(libs.plugins.android.kotlin.multiplatform.library)
+    alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.serialization)
+    alias(libs.plugins.compose.multiplatform)
 }
 
 kotlin {
@@ -16,24 +18,55 @@ kotlin {
         minSdk = 26
         // La misma versión de Java que :app; si no, tomaría la del equipo que compila.
         compilerOptions { jvmTarget.set(JvmTarget.JVM_11) }
+        // Mete el catálogo, las fuentes y las imágenes en la app: sin esto compila, pero falla al abrirla.
+        androidResources.enable = true
         // Pruebas en el ordenador, sin teléfono: :compartido:testAndroidHostTest
         withHostTest {}
     }
-    iosSimulatorArm64()
+    // Solo simulador: para un iPhone de verdad hace falta añadir iosArm64 y una cuenta de Apple.
+    iosSimulatorArm64 {
+        binaries.framework {
+            baseName = "Compartido"
+            isStatic = true
+        }
+    }
 
     sourceSets {
         commonMain.dependencies {
             implementation(libs.kotlinx.coroutines.core)
             implementation(libs.kotlinx.serialization.json)
+            implementation(libs.compose.runtime)
+            implementation(libs.compose.foundation)
+            implementation(libs.compose.material3)
+            implementation(libs.compose.ui)
+            implementation(libs.compose.resources)
+            implementation(libs.lifecycle.viewmodel.compose)
+            implementation(libs.lifecycle.runtime.compose)
+            implementation(libs.navigation.compose)
+            implementation(libs.navigationevent.compose)
+            implementation(libs.coil.compose)
+            implementation(libs.coil.network.ktor)
+        }
+        // Coil descarga las fotos con Ktor, y Ktor con lo propio de cada sistema.
+        androidMain.dependencies {
+            implementation(libs.ktor.client.okhttp)
+        }
+        iosMain.dependencies {
+            implementation(libs.ktor.client.darwin)
         }
         commonTest.dependencies {
             implementation(kotlin("test"))
+            implementation(libs.kotlinx.coroutines.test)
         }
     }
 }
 
+compose.resources {
+    packageOfResClass = "com.topepp.app.recursos"
+}
+
 // Las pruebas leen el catálogo real, para detectar datos que la app no entienda.
-val catalogo = rootProject.layout.projectDirectory.dir("app/src/main/assets")
+val catalogo = layout.projectDirectory.dir("src/commonMain/composeResources/files")
 
 tasks.withType<Test>().configureEach {
     systemProperty("catalogo", catalogo.asFile.path)

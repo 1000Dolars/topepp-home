@@ -6,7 +6,9 @@ import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import com.topepp.app.data.AlmacenAndroid
 import com.topepp.app.ui.AppUi
+import com.topepp.app.ui.abrir
 import com.topepp.app.ui.tema.TemaTopEpp
 
 class MainActivity : ComponentActivity() {
@@ -19,6 +21,8 @@ class MainActivity : ComponentActivity() {
         // pasaría a los ViewModel y a la navegación. La app no usa ninguno.
         intent?.replaceExtras(Bundle())
         val repositorio = (application as TopEppApp).catalogo
-        setContent { TemaTopEpp { AppUi(repositorio) } }
+        // El de la aplicación: el carrito vive más que esta pantalla y no debe retenerla en memoria.
+        val almacen = AlmacenAndroid(applicationContext)
+        setContent { TemaTopEpp { AppUi(repositorio, almacen, this::abrir) } }
     }
 }

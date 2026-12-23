@@ -55,7 +55,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalWindowInfo
@@ -95,7 +94,6 @@ import com.topepp.app.ui.tema.Foto
 import com.topepp.app.ui.tema.Icono
 import com.topepp.app.ui.tema.Margen
 import com.topepp.app.ui.tema.Redondeo
-import com.topepp.app.ui.tema.abrir
 import kotlinx.coroutines.launch
 
 /** Posición de las opciones en la lista de abajo: fotos, datos, opciones. */
@@ -105,6 +103,7 @@ private const val FILA_OPCIONES = 2
 fun PantallaFicha(
     vm: FichaViewModel,
     whatsapp: String,
+    abrir: (String) -> Unit,
     /** Devuelve false si se llegó al máximo por producto. */
     alAgregar: (Linea) -> Boolean,
     alVolver: () -> Unit,
@@ -112,7 +111,6 @@ fun PantallaFicha(
     irACarrito: () -> Unit,
     irACotizar: (Partida) -> Unit,
 ) {
-    val contexto = LocalContext.current
     val avisos = remember { SnackbarHostState() }
     val tareas = rememberCoroutineScope()
     val lista = rememberLazyListState()
@@ -216,13 +214,13 @@ fun PantallaFicha(
                     if (!p.soloCotizar) Boton("Cotizar por cantidad", ::cotizar, Modifier.fillMaxWidth(), EstiloBoton.BORDE)
                     Boton(
                         "Consultar por WhatsApp",
-                        { contexto.abrir(enlaceWhatsapp(whatsapp, "Hola, quiero consultar por ${p.nombre} (código ${p.sku}).")) },
+                        { abrir(enlaceWhatsapp(whatsapp, "Hola, quiero consultar por ${p.nombre} (código ${p.sku}).")) },
                         Modifier.fillMaxWidth(), EstiloBoton.BORDE,
                     )
                     Boton(
                         if (d.ficha.isNotEmpty()) "Ver ficha técnica (PDF)" else "Pedir ficha técnica por WhatsApp",
                         {
-                            contexto.abrir(
+                            abrir(
                                 d.ficha.ifEmpty { enlaceWhatsapp(whatsapp, "Hola, necesito la ficha técnica de ${p.nombre} (código ${p.sku}).") },
                             )
                         },

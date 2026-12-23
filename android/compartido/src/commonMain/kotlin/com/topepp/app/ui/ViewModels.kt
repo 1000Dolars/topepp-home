@@ -1,15 +1,14 @@
 package com.topepp.app.ui
 
-import android.content.SharedPreferences
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
-import androidx.core.content.edit
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.topepp.app.data.Almacen
 import com.topepp.app.data.Catalogo
 import com.topepp.app.data.CatalogoRepository
 import com.topepp.app.data.Categoria
@@ -35,8 +34,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlin.time.Clock
 
-/** En los tres primeros, SavedStateHandle conserva lo elegido si Android cierra la app en segundo plano. */
+/** En los tres primeros, SavedStateHandle conserva lo elegido si el sistema cierra la app en segundo plano. */
 class ListadoViewModel(
     repositorio: CatalogoRepository,
     private val idCategoria: String,
@@ -140,23 +140,23 @@ sealed interface EstadoPago {
  * Uno para toda la app. Se guarda en [disco] (productos, cantidades, opciones y el último pedido de
  * demostración; ningún dato personal), así que sigue ahí al volver a abrir la app.
  */
-class CarritoViewModel(private val repositorio: CatalogoRepository, private val disco: SharedPreferences) : ViewModel() {
+class CarritoViewModel(private val repositorio: CatalogoRepository, private val disco: Almacen) : ViewModel() {
     var lineas by mutableStateOf<List<Linea>>(emptyList())
         private set
     /** false mientras se recupera el carrito de la visita anterior. */
     var cargado by mutableStateOf(false)
         private set
     /** El catálogo cambió algo del carrito desde la última visita: hay que avisar al cliente. */
-    var actualizado by mutableStateOf(disco.getBoolean(AVISO, false))
+    var actualizado by mutableStateOf(disco.logico(AVISO))
         private set
     var pago by mutableStateOf<EstadoPago>(
-        disco.getString(PEDIDO, null)?.let { EstadoPago.Aprobado(it, disco.getLong(TOTAL, 0)) } ?: EstadoPago.Pendiente,
+        disco.texto(PEDIDO)?.let { EstadoPago.Aprobado(it, disco.entero(TOTAL)) } ?: EstadoPago.Pendiente,
     )
         private set
 
     init {
         val anteriores = try {
-            json.decodeFromString<List<Linea>>(disco.getString(LINEAS, null) ?: "[]")
+            json.decodeFromString<List<Linea>>(disco.texto(LINEAS) ?: "[]")
         } catch (_: IllegalArgumentException) {
             emptyList() // guardado por otra versión de la app, con otro formato
         }
@@ -167,7 +167,7 @@ class CarritoViewModel(private val repositorio: CatalogoRepository, private val 
             }
             if (alDia.map(::condiciones) != anteriores.map(::condiciones)) {
                 actualizado = true
-                disco.edit { putBoolean(AVISO, true) }
+                disco.guardar(listOf(AVISO to true))
             }
             // Se suma lo que se haya añadido mientras se comprobaba.
             if (anteriores.isNotEmpty()) cambiar((alDia + lineas).fold(emptyList()) { todas, l -> todas.agregar(l) })
@@ -180,7 +180,7 @@ class CarritoViewModel(private val repositorio: CatalogoRepository, private val 
 
     private fun cambiar(nuevas: List<Linea>) {
         lineas = nuevas
-        disco.edit { putString(LINEAS, json.encodeToString(nuevas)) }
+        disco.guardar(listOf(LINEAS to json.encodeToString(nuevas)))
     }
 
     /** Devuelve false si el máximo por producto recortó la cantidad. */
@@ -196,12 +196,12 @@ class CarritoViewModel(private val repositorio: CatalogoRepository, private val 
     }
 
     /** El aviso ya se mostró: sigue en pantalla, pero no vuelve a salir al abrir la app otra vez. */
-    fun avisoVisto() = disco.edit { remove(AVISO) }
+    fun avisoVisto() = disco.guardar(listOf(AVISO to null))
 
     fun reiniciarPago() {
         if (pago == EstadoPago.Procesando) return
         pago = EstadoPago.Pendiente
-        disco.edit { remove(PEDIDO); remove(TOTAL) }
+        disco.guardar(listOf(PEDIDO to null, TOTAL to null))
     }
 
     fun pagar(aprobar: Boolean) {
@@ -211,9 +211,9 @@ class CarritoViewModel(private val repositorio: CatalogoRepository, private val 
         val total = lineas.total()
         viewModelScope.launch {
             pago = if (pagarDemostracion(aprobar)) {
-                val pedido = "DEMO-%06d".format(System.currentTimeMillis() % 1_000_000)
-                // En una sola escritura: el carrito nunca se vacía sin que quede el pedido.
-                disco.edit { putString(PEDIDO, pedido); putLong(TOTAL, total); putString(LINEAS, "[]"); remove(AVISO) }
+                val pedido = "DEMO-" + "${Clock.System.now().toEpochMilliseconds() % 1_000_000}".padStart(6, '0')
+                // En este orden: el carrito nunca se vacía sin que quede el pedido, aunque la escritura se corte.
+                disco.guardar(listOf(PEDIDO to pedido, TOTAL to total, LINEAS to "[]", AVISO to null))
                 lineas = emptyList()
                 actualizado = false
                 EstadoPago.Aprobado(pedido, total)
@@ -233,7 +233,7 @@ class CarritoViewModel(private val repositorio: CatalogoRepository, private val 
 
 /**
  * DELICADO (datos personales): sin SavedStateHandle a propósito. Lo escrito aguanta un giro de
- * pantalla, pero no se entrega a Android ni sobrevive al cierre de la app.
+ * pantalla, pero no se entrega al sistema ni sobrevive al cierre de la app.
  */
 class CotizacionViewModel : ViewModel() {
     var nombre by mutableStateOf("")
